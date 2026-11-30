@@ -42,10 +42,27 @@ bare `https` origins (`http` for localhost alone). See [security.md](security.md
 
 ## State on 2026-11-30
 
-- Project, environments, services, domains and triggers exist.
-- Not serving yet: no environment has its Supabase variables. Dev needs a hosted Supabase project (`backend/.env`
-  points at a local one); production needs its own new Supabase project with the migrations and the `models` bucket.
+- **dev is live.** Supabase project `atelier-dev` (hosted; its region came out as Tokyo, not Europe): the seven
+  migrations applied with `supabase db push`, the auth settings with `supabase config push`, the pinned model file
+  uploaded to `models` (SHA-256 checked). The same project serves CI (GitHub environment `ci`, its own secret key).
+  Health check 200, CORS allows only the dev frontend, `config.js` holds no secret key, and the remote browser
+  journey (`backend/tests/test_e2e_remote.py`) passes against it.
+- **production** has its triggers on `main` and no variables yet: it waits for its own Supabase project.
+- The backend triggers wait for CI ("check suites"), so a failing CI run skips the backend deploy. A commit that
+  touches nothing under the watch path is skipped too; deploy it with `serviceInstanceDeployV2` (`railway api`).
 - See [open-items.md](open-items.md), "Deployment".
+
+## Supabase for an environment
+
+```bash
+supabase login                                       # in a real terminal (needs a TTY)
+supabase link --project-ref <ref>
+supabase db push --remote=<ref> --dry-run            # then without --dry-run, with --yes
+supabase config diff --remote=<ref>                  # then supabase config push --remote=<ref> --yes
+railway run -e <env> -s backend -- uv run python -m scripts.publish_model --file <model.onnx>   # from backend/
+```
+
+`config.toml` holds development auth values (confirmation off, localhost URLs); production needs its own.
 
 ## Useful commands
 

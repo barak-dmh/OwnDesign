@@ -70,7 +70,7 @@ Studio branding, project dossier and export, 3D renderings: designs are in
 
 See [deployment.md](deployment.md).
 
-- **Dev has no hosted Supabase yet**: `backend/.env` points at a local Supabase. The user creates `backend/.env.dev`.
+- `atelier-dev` is in Tokyo (region chosen in the form did not stick); Railway runs elsewhere, so every query crosses continents. Fine for dev; production goes to Europe.
 - **Production needs its own Supabase project** (user's decision): migrations, the `models` bucket and
   `scripts.publish_model` applied to it, then its variables set. `main` moves only when the user asks.
 - Build and start settings live only in Railway; Infrastructure as Code (`.railway/railway.ts`) would keep them in git.
@@ -93,8 +93,9 @@ See [deployment.md](deployment.md).
 ## Smaller
 
 - Flaky browser test: `test_e2e_design.py::test_designer_sees_the_clients_brief_materials_and_moodboard`
-  sometimes fails in the full suite ("Element is not attached to the DOM") and passes alone; it failed the same way
-  before the deployment commits.
+  fails most runs, alone too (3 of 4 on 2026-11-30), at the "Grandma's sofa" image ("Element is not attached to the
+  DOM"): the image is re-rendered between the wait and the scroll. It failed the same way before the deployment
+  commits. Worth fixing.
 
 - Below 1200 px the sidebar is hidden, so the dashboard's in-page section links are not reachable there.
 - The wizard replaces an unsaved draft after a notice only; the portal's blank canvas asks first.

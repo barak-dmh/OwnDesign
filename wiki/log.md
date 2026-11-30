@@ -232,3 +232,14 @@ finding. Fixed two medium findings (key tail in startup errors, deny-list browse
 ## [2026-11-30] test | Deployment changes verified
 Frontend 77 passed. Backend 168 passed, 1 failed: a flaky browser test that also failed before these commits and
 passes alone. Container checked locally with Docker. Pages: [open-items](open-items.md).
+
+## [2026-11-30] infra | Railway dev environment live
+Supabase project `atelier-dev` created by the user; migrations and auth settings applied, model uploaded. Variables
+set in Railway dev (keys pasted by the user), CI secrets set by the user in GitHub `ci`. CI green; backend and frontend
+deployed, health 200, CORS limited to the dev frontend. `.env.*` now git-ignored (`b48b23f`).
+Pages: [deployment](deployment.md), [open-items](open-items.md).
+
+## [2026-11-30] test | Remote browser journey against Railway dev
+`backend/tests/test_e2e_remote.py` (`51d06bc`) passes against dev (3 runs), 0 test users left. Local regression:
+backend 168 passed, 1 failed (known flaky test), 1 skipped (the remote test); frontend 77 passed.
+Pages: [testing](testing.md), [open-items](open-items.md).
