@@ -1,0 +1,19 @@
+# Files `railway up` must never upload. It already skips .gitignore'd paths, but not with
+# --no-gitignore; this file applies either way. Patterns without a leading slash match at any depth,
+# so they also hold when `railway up backend` or `railway up frontend` is run on one folder.
+
+# Secrets
+.env
+.env.*
+js/config.js
+**/js/config.js
+
+# Local build and tool state
+.venv/
+node_modules/
+__pycache__/
+.pytest_cache/
+test-results/
+*.onnx
+supabase/.temp/
+supabase/.branches/
