@@ -42,12 +42,14 @@ bare `https` origins (`http` for localhost alone). See [security.md](security.md
 
 ## State on 2026-11-30
 
-- **dev is live.** Supabase project `atelier-dev` (hosted, region Tokyo, the user's choice): the seven
+- **dev is live.** Supabase project `atelier-dev-eu` (Central EU, Frankfurt; it replaced `atelier-dev` in Tokyo
+  the same day, at the user's request, so dev and production share a region): the seven
   migrations applied with `supabase db push`, the auth settings with `supabase config push`, the pinned model file
   uploaded to `models` (SHA-256 checked). The same project serves CI (GitHub environment `ci`, its own secret key).
   Health check 200, CORS allows only the dev frontend, `config.js` holds no secret key, and the remote browser
   journey (`backend/tests/test_e2e_remote.py`) passes against it.
-- **production** has its triggers on `main` and no variables yet: it waits for its own Supabase project.
+- **production** has its triggers on `main` and no variables yet: it waits for its own Supabase project, also in
+  Central EU. The free plan allows two active projects, so the Tokyo project has to be paused first.
 - The backend triggers wait for CI ("check suites"), so a failing CI run skips the backend deploy. A commit that
   touches nothing under the watch path is skipped too; deploy it with `serviceInstanceDeployV2` (`railway api`).
 - See [open-items.md](open-items.md), "Deployment".

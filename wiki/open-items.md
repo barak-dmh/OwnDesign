@@ -70,7 +70,8 @@ Studio branding, project dossier and export, 3D renderings: designs are in
 
 See [deployment.md](deployment.md).
 
-- `atelier-dev` is in Tokyo; if Railway runs the dev services elsewhere, every query crosses continents. Fine for dev. For production put Supabase and the Railway services in one region near the users (Frankfurt / EU West for Israel).
+- The old dev project `atelier-dev` (Tokyo) is still active and unused; pause it (user's approval) before creating production.
+- Railway's service region was not confirmed; put the services in EU West to sit next to the Frankfurt databases.
 - **Production needs its own Supabase project** (user's decision): migrations, the `models` bucket and
   `scripts.publish_model` applied to it, then its variables set. `main` moves only when the user asks.
 - Build and start settings live only in Railway; Infrastructure as Code (`.railway/railway.ts`) would keep them in git.

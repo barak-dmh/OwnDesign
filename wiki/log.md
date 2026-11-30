@@ -243,3 +243,8 @@ Pages: [deployment](deployment.md), [open-items](open-items.md).
 `backend/tests/test_e2e_remote.py` (`51d06bc`) passes against dev (3 runs), 0 test users left. Local regression:
 backend 168 passed, 1 failed (known flaky test), 1 skipped (the remote test); frontend 77 passed.
 Pages: [testing](testing.md), [open-items](open-items.md).
+
+## [2026-11-30] infra | Dev database moved to Europe
+New Supabase project `atelier-dev-eu` (eu-central-1): migrations, auth settings and the model applied; Railway dev and
+the CI secrets point at it. Health 200, the remote browser journey passes, 0 test users left. The Tokyo project
+awaits pausing. Decision: production in the same region. Pages: [deployment](deployment.md), [open-items](open-items.md).
