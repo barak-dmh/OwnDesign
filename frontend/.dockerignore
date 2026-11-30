@@ -1,0 +1,6 @@
+# Only what the Dockerfile copies is needed; keep local and test files out of the build context.
+tests/
+node_modules/
+js/config.js
+.env
+*.log
