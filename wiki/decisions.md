@@ -11,7 +11,7 @@ Each line: the decision, who made it, why. Dates are in [log.md](log.md).
 - **UI follows the Stitch project** "AI Interior Design Platform" ([design.md](design.md)).
 - **GitHub repository is public.** The user chose to publish with the existing commit author address.
 - **Stitch screens for later phases stay as references** in `design/stitch/`; the two that match Phase 1 (client portal, studio dashboard) are built with real data only.
-- **Working rules** in `CLAUDE.md`: plan first, Fable 5.2, three kinds of tests, security review at every stage, commit per finished piece of code, subagents for specialist work, memory in `wiki/`.
+- **Working rules** in `CLAUDE.md`: plan first, Opus 5.5 for the main session with Sonnet/Haiku subagents (Fable dropped on 2026-11-30: not available on the account), three kinds of tests, security review at every stage, commit per finished piece of code, subagents for specialist work, memory in `wiki/`.
 - **Tests run in GitHub Actions**, the Supabase-backed ones included. The three Supabase values are kept as secrets of the GitHub environment `ci`; this is the one approved exception to "secrets only in git-ignored files".
 - **A separate Supabase secret key for CI**, created and entered by the user, so it can be revoked without breaking local work.
 - **The CI check reports only.** No branch protection for now.
@@ -50,3 +50,4 @@ From `specs/item-detection.md`, section 13; they become decisions only when the 
 - **Detection runs in the request**, about 0.1 s per image locally, with the plan-export concurrency limits.
 - **Only accepted items are stored**; they go to the brief and to "My items" in the editor palette, never onto the plan by themselves.
 - **Confidence threshold 0.4**, "Not sure" below 0.6.
+- **Languages (2026-11-30, user):** English and Hebrew. The whole interface, the API messages and the AI consultant switch; text people typed is never translated. The choice is kept in the browser (`od.lang`), defaulting to the browser's language. See [i18n.md](i18n.md).

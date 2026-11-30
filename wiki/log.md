@@ -272,3 +272,12 @@ Pages: [deployment](deployment.md).
 ## [2026-11-30] infra | Tokyo dev project deleted
 At the user's explicit request the paused Tokyo project `atelier-dev` was permanently deleted. Remaining: `atelier-dev-eu`
 and `atelier-prod`, both Central EU. Pages: [open-items](open-items.md).
+
+## [2026-11-30] build | English / Hebrew language option
+Planned and approved; the user chose full scope (interface, API messages, AI answers) and browser storage. Built by
+Sonnet subagents (Fable no longer used; `CLAUDE.md` updated, `f84b1a7`): backend `a4d3bf7`, frontend `4c16eda`
+`0f5219f`, Hebrew wording review `2983ea9`, code-review fixes `1638877` (critical: openings crashed the canvas),
+browser journeys `f280efa`. Tests: frontend 112/112; backend full suite 259 passed in one run, and in another run one
+test failed and passed alone (the known flaky design test pattern); 18 new language journeys pass and fail on the old
+canvas code. Security review: no finding. Pages: [i18n](i18n.md), [decisions](decisions.md), [testing](testing.md),
+[security](security.md), [open-items](open-items.md), [index](index.md).

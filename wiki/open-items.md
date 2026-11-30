@@ -96,6 +96,15 @@ See [deployment.md](deployment.md).
 - Repository settings: allow-list the three actions and require pinning by hash.
 - Smaller review notes, not done: the guard step reads the secret values where a presence flag would do; a failed assertion can print a test account's email or part of a token; lint, type check and coverage are not in CI.
 
+## Languages
+
+- Room names from the wizard's presets are stored in the language the plan was made in. Switching later does not rename them.
+- The line the backend appends to the brief from detected items ("Existing items: …") is English.
+- A Hebrew 422 does not say which field failed; the browser validates first.
+- More Supabase sign-in errors could be mapped (invalid email, sign-ups disabled); today they show a generic message. The weak-password message states 8 characters, the value in `supabase/config.toml`.
+- Starlette's own 404/405 bodies stay English (the interface never shows them).
+- The Hebrew wording was reviewed by a model, not yet by a native speaker of the product's audience.
+
 ## Smaller
 
 - Flaky browser test: `test_e2e_design.py::test_designer_sees_the_clients_brief_materials_and_moodboard`

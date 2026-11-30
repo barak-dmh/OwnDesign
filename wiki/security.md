@@ -101,6 +101,15 @@ finding. Fixed (commits `0ae6828`, `100cff6`, `ac06836`, `52f3b77`):
 
 Still open: see "Deployment" in [open-items.md](open-items.md).
 
+## Review of the language feature
+
+`security-review` on commits `a4d3bf7`..`f280efa` and a code review: no security finding. Translations reach the page
+only through `textContent` and `setAttribute`, and the attribute names come from static HTML. `od.lang` is accepted
+only as `en` or `he`. `Accept-Language` is parsed strictly and never copied into a response or the AI prompt (two
+fixed sentences only). CORS gained only that header. The CSP is unchanged. A Hebrew 422 says less than the English one.
+The code review found one crash (a door or window broke the canvas in both languages), fixed in `1638877` with a
+browser test.
+
 ## Every stage
 
 Run the `security-review` skill on the branch's local commits before pushing (`CLAUDE.md`, step 7), and add
