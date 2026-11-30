@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, existsSync } from "node:fs";
+import { mkdtempSync, readFileSync, existsSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,12 +36,43 @@ test("happy path: config.js exports the three values and the CSP allows the two 
   );
 });
 
-test("a trailing slash or path in a URL is reduced to its origin", () => {
-  const { configJs, csp } = buildConfig({ ...good(), API_URL: "https://api.example.com/", SUPABASE_URL: "https://abcd.supabase.co/rest" });
+test("a trailing slash is dropped; an explicit port is kept", () => {
+  const { configJs, csp } = buildConfig({ ...good(), API_URL: "https://api.example.com/", SUPABASE_URL: "https://abcd.supabase.co:8443" });
   const config = loadConfig(configJs);
   assert.equal(config.apiUrl, "https://api.example.com");
-  assert.equal(config.supabaseUrl, "https://abcd.supabase.co");
-  assert.match(csp, /connect-src 'self' https:\/\/api\.example\.com https:\/\/abcd\.supabase\.co$/);
+  assert.equal(config.supabaseUrl, "https://abcd.supabase.co:8443");
+  assert.match(csp, /connect-src 'self' https:\/\/api\.example\.com https:\/\/abcd\.supabase\.co:8443$/);
+});
+
+test("http is accepted only for localhost and 127.0.0.1", () => {
+  for (const url of ["http://localhost:8000", "http://127.0.0.1:54321", "http://localhost"]) {
+    assert.equal(loadConfig(buildConfig({ ...good(), API_URL: url }).configJs).apiUrl, url);
+  }
+  for (const url of ["http://api.example.com", "http://10.0.0.1", "http://localhost.example.com"]) {
+    assert.throws(() => buildConfig({ ...good(), API_URL: url }), /API_URL/);
+  }
+});
+
+test("a URL with a path, query, fragment, credentials or odd characters is refused, without echoing it", () => {
+  const bad = [
+    "https://abcd.supabase.co/rest",
+    "https://abcd.supabase.co/rest/v1/",
+    "https://abcd.supabase.co/?q=1",
+    "https://abcd.supabase.co/#x",
+    "https://user:pass@abcd.supabase.co",
+    "https://user@abcd.supabase.co",
+    'https://a"b.example.com',
+    "https://a{b}.example.com",
+    "https://a%22b.example.com",
+    "https://[::1]",
+  ];
+  for (const url of bad) {
+    assert.throws(
+      () => buildConfig({ ...good(), SUPABASE_URL: url }),
+      (error) => /SUPABASE_URL/.test(error.message) && !error.message.includes(url),
+      url,
+    );
+  }
 });
 
 for (const name of ["API_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"]) {
@@ -57,31 +88,56 @@ for (const name of ["API_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"]) {
   });
 }
 
-test("a secret-looking key is refused, without echoing the value", () => {
-  for (const key of ["sb_secret_abc123", "  sb_secret_x", "SB_SECRET_X"]) {
+const jwt = (payload) => `eyJhbGciOiJIUzI1NiJ9.${Buffer.from(JSON.stringify(payload)).toString("base64url")}.sig`;
+
+test("a publishable key or a legacy anon JWT is accepted", () => {
+  for (const key of ["sb_publishable_abc123", "sb_publishable_A-b_9", jwt({ role: "anon", iss: "supabase" })]) {
+    assert.equal(loadConfig(buildConfig({ ...good(), SUPABASE_PUBLISHABLE_KEY: key }).configJs).supabasePublishableKey, key);
+  }
+});
+
+test("anything that is not a publishable key or an anon JWT is refused, without echoing the value", () => {
+  const bad = [
+    "sb_secret_abc123",
+    "  sb_secret_x",
+    "SB_SECRET_X",
+    "sk-proj-FAKEfakeFAKE0123456789",
+    "sk-FAKE0123456789",
+    "random-string-1234567890",
+    "sb_publishable_",
+    "sb_publishable_abc def",
+    'sb_publishable_a"b',
+    "sb_publishable_a</script>",
+    jwt({ role: "service_role" }),
+    jwt({ role: "authenticated" }),
+    jwt({}),
+    "eyJhbGciOiJIUzI1NiJ9.not-json.sig",
+    "a.b.c.d",
+  ];
+  for (const key of bad) {
     assert.throws(
       () => buildConfig({ ...good(), SUPABASE_PUBLISHABLE_KEY: key }),
-      (error) => /secret/i.test(error.message) && !error.message.includes(key.trim()),
+      (error) => /SUPABASE_PUBLISHABLE_KEY/.test(error.message) && !error.message.includes(key.trim()),
+      key,
     );
   }
 });
 
-test("a legacy service_role JWT is refused", () => {
-  const payload = Buffer.from(JSON.stringify({ role: "service_role" })).toString("base64url");
-  const jwt = `eyJhbGciOiJIUzI1NiJ9.${payload}.sig`;
-  assert.throws(() => buildConfig({ ...good(), SUPABASE_PUBLISHABLE_KEY: jwt }), /secret/i);
+test("a secret key in a URL variable is refused", () => {
+  for (const value of ["sb_secret_abc", "sk-FAKE0123456789", jwt({ role: "service_role" })]) {
+    assert.throws(
+      () => buildConfig({ ...good(), API_URL: value }),
+      (error) => /secret/i.test(error.message) && !error.message.includes(value),
+    );
+  }
 });
 
-test("a secret key in any variable is refused", () => {
-  assert.throws(() => buildConfig({ ...good(), API_URL: "sb_secret_abc" }), /secret/i);
-});
-
-test("quotes, backslashes, newlines and </script> in the key are escaped, not executed", () => {
-  const key = `a"b'c\\d\ne</script>\u2028f`;
-  const { configJs } = buildConfig({ ...good(), SUPABASE_PUBLISHABLE_KEY: key });
-  assert.equal(loadConfig(configJs).supabasePublishableKey, key);
-  assert.ok(!configJs.includes("</script>"));
-  assert.equal(configJs.trim().split("\n").length, 1 + 1, "header comment plus one line of code");
+test("the CLI can overwrite an existing config.js, as the image pre-creates it", () => {
+  const dir = mkdtempSync(join(tmpdir(), "write-config-"));
+  const out = join(dir, "config.js");
+  writeFileSync(out, "");
+  execFileSync(process.execPath, [script, out], { env: good(), encoding: "utf8" });
+  assert.equal(loadConfig(readFileSync(out, "utf8")).supabasePublishableKey, good().SUPABASE_PUBLISHABLE_KEY);
 });
 
 test("a URL that is not http(s), or not a URL, is refused", () => {
