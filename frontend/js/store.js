@@ -6,6 +6,7 @@ export const KEYS = {
   invite: "od.invite", // invite token to accept after sign-in
   draft: "od.draft", // { name, property_type, studio, plan } not yet saved to an account
   pendingStudio: "od.pendingStudio", // studio name to create once a new designer is signed in
+  lang: "od.lang", // "en" or "he": the interface language (js/i18n.js, js/lang-boot.js)
 };
 
 export function load(key) {
