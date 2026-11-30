@@ -51,8 +51,9 @@ bare `https` origins (`http` for localhost alone). See [security.md](security.md
 - **production** has its triggers on `main`. Its Supabase project `atelier-prod` (Central EU, Frankfurt) has the
   seven migrations and production auth settings (site URL and redirect on the production frontend, email
   confirmation on, minimum password length 8), pushed from a temporary copy of `config.toml`, so the dev values in
-  the repository stay as they are. Railway production variables are set, keys by the user; nothing is live until
-  `main` moves. The Tokyo project was paused to free the second slot of the free plan.
+  the repository stay as they are. Railway production variables are set, keys by the user (each checked against
+  `atelier-prod`), and the pinned model file is uploaded (SHA-256 checked). The old `main` deployed once while the
+  keys were pasted (backend up, frontend failed: no Dockerfile on `main` yet); it is replaced when `main` moves. The Tokyo project was paused to free the second slot of the free plan.
 - The backend triggers wait for CI ("check suites"), so a failing CI run skips the backend deploy. A commit that
   touches nothing under the watch path is skipped too; deploy it with `serviceInstanceDeployV2` (`railway api`).
 - See [open-items.md](open-items.md), "Deployment".

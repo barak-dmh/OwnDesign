@@ -257,3 +257,8 @@ Frankfurt project after the CI secrets were replaced. Pages: [deployment](deploy
 `atelier-prod` created by the user in Central EU. Seven migrations applied; production auth settings pushed with the
 user's approval (no diff remains); Railway production variables set without a deploy, keys left for the user.
 Pages: [deployment](deployment.md), [open-items](open-items.md).
+
+## [2026-11-30] infra | Production keys and model
+The user pasted the production keys in Railway; shapes checked without printing them, the secret key accepted by
+`atelier-prod`'s admin endpoint, the model uploaded to its `models` bucket. Production waits for `main`.
+Pages: [deployment](deployment.md), [open-items](open-items.md).
