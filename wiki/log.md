@@ -268,3 +268,7 @@ Security review of `dev` against `origin/main`: no finding. `main` fast-forwarde
 CI green on `main`; both production services deployed it. Health, config.js, CSP and CORS checked. The remote
 journey got a sign-in mode for production; it passes on dev (both modes) and on production, no test users left.
 Pages: [deployment](deployment.md).
+
+## [2026-11-30] infra | Tokyo dev project deleted
+At the user's explicit request the paused Tokyo project `atelier-dev` was permanently deleted. Remaining: `atelier-dev-eu`
+and `atelier-prod`, both Central EU. Pages: [open-items](open-items.md).

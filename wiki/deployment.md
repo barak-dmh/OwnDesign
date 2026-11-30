@@ -57,7 +57,7 @@ bare `https` origins (`http` for localhost alone). See [security.md](security.md
 - **production is live** since `main` was fast-forwarded to `dev` (`e5df0a4`) at the user's request, after a
   security review (no finding) and green CI. Health 200, `config.js` names `atelier-prod` and holds no secret,
   CSP `connect-src` names the production backend and Supabase, CORS allows only the production frontend, and the
-  remote journey passes there in sign-in mode (`E2E_SIGN_IN=1`, since production confirms email addresses). The Tokyo project was paused to free the second slot of the free plan.
+  remote journey passes there in sign-in mode (`E2E_SIGN_IN=1`, since production confirms email addresses). The Tokyo project was paused to free the second slot of the free plan, then deleted at the user's request.
 - The backend triggers wait for CI ("check suites"), so a failing CI run skips the backend deploy. A commit that
   touches nothing under the watch path is skipped too; deploy it with `serviceInstanceDeployV2` (`railway api`).
 - See [open-items.md](open-items.md), "Deployment".
