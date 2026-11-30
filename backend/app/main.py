@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.db import settings
+from app.i18n import VALIDATION_HEBREW, language, translate
 from app.responses import fail, ok
 from app.routes import consultant, design, detection, projects, studios
 
@@ -18,7 +19,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in settings().allowed_origins.split(",") if origin.strip()],
     allow_methods=["GET", "POST", "PUT", "DELETE"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_headers=["Authorization", "Content-Type", "Accept-Language"],
 )
 app.include_router(studios.router)
 app.include_router(projects.router)
@@ -62,12 +63,15 @@ app.add_middleware(BodyLimit)
 
 
 @app.exception_handler(HTTPException)
-async def http_error(_: Request, error: HTTPException):
-    return JSONResponse(fail(str(error.detail)), status_code=error.status_code, headers=error.headers)
+async def http_error(request: Request, error: HTTPException):
+    message = translate(str(error.detail), language(request))
+    return JSONResponse(fail(message), status_code=error.status_code, headers=error.headers)
 
 
 @app.exception_handler(RequestValidationError)
-async def validation_error(_: Request, error: RequestValidationError):
+async def validation_error(request: Request, error: RequestValidationError):
+    if language(request) == "he":
+        return JSONResponse(fail(VALIDATION_HEBREW), status_code=422)
     first = error.errors()[0]
     where = ".".join(str(part) for part in first["loc"] if part != "body")
     return JSONResponse(fail(f"Invalid input ({where}): {first['msg']}"), status_code=422)
@@ -76,7 +80,7 @@ async def validation_error(_: Request, error: RequestValidationError):
 @app.exception_handler(Exception)
 async def unexpected_error(request: Request, error: Exception):
     log.exception("Unhandled error on %s %s", request.method, request.url.path)
-    return JSONResponse(fail("Something went wrong. Please try again."), status_code=500)
+    return JSONResponse(fail(translate("Something went wrong. Please try again.", language(request))), status_code=500)
 
 
 @app.get("/health")

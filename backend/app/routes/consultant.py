@@ -5,12 +5,13 @@ from functools import lru_cache
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from postgrest.exceptions import APIError
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
 from app.auth import CurrentUser, current_user
 from app.db import audit, service, settings
+from app.i18n import LANGUAGE_LINE, language
 from app.responses import ok
 from app.routes.design import _writable_project
 from app.routes.projects import _project_or_404
@@ -99,7 +100,7 @@ def list_messages(project_id: UUID, user: CurrentUser = Depends(current_user)):
 
 
 @router.post("/messages", status_code=201)
-def send_message(project_id: UUID, body: MessageBody, user: CurrentUser = Depends(current_user), openai=Depends(get_openai)):
+def send_message(project_id: UUID, body: MessageBody, request: Request, user: CurrentUser = Depends(current_user), openai=Depends(get_openai)):
     project = _writable_project(user, project_id)
     if openai is None:
         raise HTTPException(503, "The design consultant is not available right now")
@@ -134,7 +135,7 @@ def send_message(project_id: UUID, body: MessageBody, user: CurrentUser = Depend
     try:
         response = openai.responses.create(
             model=settings().openai_model,
-            instructions=SYSTEM_PROMPT,
+            instructions=SYSTEM_PROMPT + LANGUAGE_LINE[language(request)],
             input=[{"role": "user", "content": _context(user, project)}, *turns],
             max_output_tokens=MAX_OUTPUT_TOKENS,
             reasoning={"effort": "low"},
