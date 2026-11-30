@@ -1,11 +1,14 @@
 import { api, requireSession, signOut } from "../api.js";
+import { formatArea, t } from "../i18n.js";
 import { isPlan, planArea } from "../plan.js";
 import { KEYS, save } from "../store.js";
 import { activityText, matchesProject, studioMetrics } from "../studio-data.js";
 import { planThumbnail } from "../thumbnail.js";
 import { $, action, copyText, formatDate, h, pageUrl, run, showStudio } from "../ui.js";
 
-const TYPE_LABEL = { existing: "Existing home", new_build: "New build" };
+const TYPE_LABEL = { existing: t("common.existingHome"), new_build: t("common.newBuild") };
+const ROLE_LABEL = { designer: "common.roleDesigner", client: "common.roleClient", owner: "common.roleOwner" };
+const roleLabel = (role) => (ROLE_LABEL[role] ? t(ROLE_LABEL[role]) : role ?? "");
 const UNKNOWN = "—";
 
 const icon = (name) => h("span", { class: "icon", "aria-hidden": "true" }, name);
@@ -18,9 +21,9 @@ function showInvites(invites) {
       h(
         "tr",
         {},
-        h("td", {}, h("span", { class: "who" }, invite.client_name), h("span", { class: "code" }, invite.client_email)),
-        h("td", {}, h("span", { class: `chip ${invite.accepted_at ? "ok" : ""}` }, invite.accepted_at ? "Accepted" : "Pending")),
-        h("td", {}, h("button", { type: "button", onclick: () => copyText(inviteUrl(invite)) }, "Copy link")),
+        h("td", {}, h("span", { class: "who", dir: "auto" }, invite.client_name), h("span", { class: "code", dir: "ltr" }, invite.client_email)),
+        h("td", {}, h("span", { class: `chip ${invite.accepted_at ? "ok" : ""}` }, invite.accepted_at ? t("studio.accepted") : t("studio.pending"))),
+        h("td", {}, h("button", { type: "button", onclick: () => copyText(inviteUrl(invite)) }, t("common.copyLink"))),
       ),
     ),
   );
@@ -38,7 +41,7 @@ function showMetrics(projects, invites) {
 // "thumb empty" is a project with no saved version; "thumb pending" is a preview not loaded (yet, or at all).
 const thumbPlaceholder = (state, text) => h("div", { class: `thumb ${state}` }, icon("architecture"), text && h("span", { class: "code" }, text));
 
-const fact = (label, cls) => h("div", {}, h("dt", {}, label), h("dd", { class: cls }, UNKNOWN));
+const fact = (label, cls) => h("div", {}, h("dt", {}, label), h("dd", { class: cls, dir: "auto" }, UNKNOWN));
 
 function projectCard(project) {
   const titleId = `project-${project.id}`;
@@ -53,22 +56,22 @@ function projectCard(project) {
         "div",
         { class: "project-meta" },
         h("span", { class: "chip" }, TYPE_LABEL[project.property_type] ?? project.property_type),
-        h("span", { class: "code" }, `Created ${formatDate(project.created_at)}`),
+        h("span", { class: "code" }, t("studio.createdOn", { date: formatDate(project.created_at) })),
       ),
-      h("h3", { id: titleId }, project.name),
-      h("p", { class: "client" }, icon("person"), h("span", {}, project.client_email ?? "No client email")),
-      h("dl", { class: "facts" }, fact("Floor area", "fact-area"), fact("Latest version", "fact-version")),
-      h("div", {}, h("a", { class: "button primary", href: `editor.html?project=${project.id}` }, icon("architecture"), "Launch 2D canvas")),
+      h("h3", { id: titleId, dir: "auto" }, project.name),
+      h("p", { class: "client" }, icon("person"), h("span", { dir: project.client_email ? "ltr" : "auto" }, project.client_email ?? t("studio.noClientEmail"))),
+      h("dl", { class: "facts" }, fact(t("studio.floorArea"), "fact-area"), fact(t("studio.latestVersion"), "fact-version")),
+      h("div", {}, h("a", { class: "button primary", href: `editor.html?project=${project.id}` }, icon("architecture"), t("studio.launchCanvas"))),
     ),
   );
 }
 
 function showPreview(card, project, version) {
   const plan = version.geometry;
-  $(".fact-version", card).textContent = `v${version.version_no} · ${version.author_role}`;
+  $(".fact-version", card).textContent = t("studio.versionRole", { n: version.version_no, role: roleLabel(version.author_role) });
   if (!isPlan(plan)) return; // nothing drawable: the neutral tile stays
-  $(".thumb", card).replaceWith(planThumbnail(plan, `Floor plan of ${project.name}`));
-  $(".fact-area", card).textContent = `${planArea(plan).toFixed(1)} m²`;
+  $(".thumb", card).replaceWith(planThumbnail(plan, t("studio.floorPlanOf", { name: project.name })));
+  $(".fact-area", card).textContent = formatArea(planArea(plan));
 }
 
 // A project without a saved version answers 404. Any other failure keeps the neutral placeholder:
@@ -78,8 +81,8 @@ async function loadPreview(project, card) {
     showPreview(card, project, await api(`/v1/projects/${project.id}/versions/latest`));
   } catch (error) {
     if (error.status !== 404) return;
-    $(".thumb", card).replaceWith(thumbPlaceholder("empty", "No plan saved yet"));
-    $(".fact-version", card).textContent = "None yet";
+    $(".thumb", card).replaceWith(thumbPlaceholder("empty", t("studio.noPlanYet")));
+    $(".fact-version", card).textContent = t("studio.noneYet");
   }
 }
 
@@ -118,7 +121,7 @@ async function loadActivity(studio) {
   $("#no-activity").hidden = events.length > 0;
   $("#activity").replaceChildren(
     ...events.map((event) =>
-      h("li", {}, h("span", {}, activityText(event)), h("time", { class: "code", dateTime: event.created_at }, formatDate(event.created_at))),
+      h("li", {}, h("span", { dir: "auto" }, activityText(event)), h("time", { class: "code", dateTime: event.created_at }, formatDate(event.created_at))),
     ),
   );
 }
@@ -146,11 +149,14 @@ function showIdentity(studio, email, role) {
   save(KEYS.studio, studio); // "Create new project" from here starts a project in the designer's own studio
   showStudio(studio.name);
   $("#studio-name").textContent = studio.name;
-  $("#signed-in").textContent = `Signed in as ${email}`;
-  document.title = `${studio.name} · Studio`;
+  $("#studio-name").dir = "auto";
+  $("#signed-in").textContent = t("studio.signedInAs", { email });
+  $("#signed-in").dir = "auto";
+  document.title = t("title.studioNamed", { name: studio.name });
+  $("#studio-url").dir = "ltr";
   $("#studio-url").value = pageUrl(`entry.html?studio=${studio.slug}`);
   $("#copy-studio-url").addEventListener("click", () => copyText($("#studio-url").value));
-  $("#role").textContent = role ?? "";
+  $("#role").textContent = roleLabel(role);
   $("#role-readout").hidden = !role;
 }
 

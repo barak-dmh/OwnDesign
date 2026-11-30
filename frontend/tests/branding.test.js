@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { DEFAULT_COLORS, MAX_LOGO_BYTES, PRESETS, checkColors, contrast, parseHex, themeTokens, validateLogoFile } from "../js/branding-logic.js";
+import { setLanguage } from "../js/i18n.js";
 
 test("parseHex normalises six-digit colours and rejects everything else", () => {
   assert.equal(parseHex(" #9F3C16 "), "#9f3c16");
@@ -55,4 +56,16 @@ test("validateLogoFile checks presence, type and the 2 MB limit", () => {
   assert.match(validateLogoFile({ type: "image/png", size: 0 }), /empty/);
   assert.match(validateLogoFile({ type: "image/png", size: MAX_LOGO_BYTES + 1 }), /2 MB/);
   assert.equal(validateLogoFile({ type: "image/webp", size: MAX_LOGO_BYTES }), null);
+});
+
+test("branding messages are Hebrew when the language is Hebrew", () => {
+  setLanguage("he");
+  try {
+    assert.match(checkColors({ ...DEFAULT_COLORS, text: "#dddddd" }).problems.join(" "), /צבע הטקסט/);
+    assert.match(checkColors({ ...DEFAULT_COLORS, primary: "#ffee88" }).problems.join(" "), /הצבע הראשי/);
+    assert.equal(validateLogoFile(undefined), "יש לבחור קודם תמונה.");
+    assert.match(validateLogoFile({ type: "image/png", size: MAX_LOGO_BYTES + 1 }), /2 MB/);
+  } finally {
+    setLanguage("en");
+  }
 });

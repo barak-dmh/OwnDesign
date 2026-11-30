@@ -1,4 +1,6 @@
 import { api, getSession, safeNext, supabase } from "../api.js";
+import { authErrorMessage } from "../auth-logic.js";
+import { t } from "../i18n.js";
 import { KEYS, load, save } from "../store.js";
 import { $, action, run, toast } from "../ui.js";
 
@@ -10,10 +12,10 @@ const form = $("#auth-form");
 
 function render() {
   const signup = mode === "signup";
-  $("#title").textContent = signup ? (asStudio ? "Create your studio" : "Create your account") : "Sign in";
-  $("#subtitle").textContent = load(KEYS.draft) && !asStudio ? "Sign in or create an account to save your plan." : "";
-  $("#submit").textContent = signup ? "Create account" : "Sign in";
-  $("#switch").textContent = signup ? "I already have an account" : "Create an account";
+  $("#title").textContent = signup ? (asStudio ? t("auth.signupStudio") : t("auth.signupAccount")) : t("common.signIn");
+  $("#subtitle").textContent = load(KEYS.draft) && !asStudio ? t("auth.draftHint") : "";
+  $("#submit").textContent = signup ? t("common.createAccount") : t("common.signIn");
+  $("#switch").textContent = signup ? t("auth.haveAccount") : t("auth.createAnAccount");
   $("#studio-field").hidden = !(signup && asStudio);
   form.elements.studio.required = signup && asStudio;
   form.elements.password.autocomplete = signup ? "new-password" : "current-password";
@@ -48,7 +50,7 @@ form.addEventListener(
     const { email, password, studio } = Object.fromEntries(new FormData(form));
     if (mode === "signin") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw new Error(error.message);
+      if (error) throw new Error(authErrorMessage(error));
       return afterSignIn();
     }
     const { data, error } = await supabase.auth.signUp({
@@ -56,10 +58,10 @@ form.addEventListener(
       password,
       options: { emailRedirectTo: location.href },
     });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(authErrorMessage(error));
     if (asStudio) save(KEYS.pendingStudio, studio.trim());
     if (data.session) return afterSignIn();
-    toast("Check your email for a confirmation link, then come back and sign in.");
+    toast(t("auth.checkEmail"));
     mode = "signin";
     render();
   }),

@@ -1,3 +1,5 @@
+import { getLanguage, setLanguage, t } from "./i18n.js";
+
 export const $ = (selector, root = document) => root.querySelector(selector);
 
 // Tiny DOM builder. Text always goes in as text nodes, never as HTML, so user content cannot inject markup.
@@ -28,7 +30,7 @@ export async function run(main) {
   try {
     await main();
   } catch (error) {
-    toast(error.message || "Something went wrong.", "error");
+    toast(error.message || t("common.error.generic"), "error");
   }
 }
 
@@ -40,7 +42,7 @@ export const action = (handler) => async (event) => {
   try {
     await handler(event);
   } catch (error) {
-    toast(error.message || "Something went wrong.", "error");
+    toast(error.message || t("common.error.generic"), "error");
   } finally {
     control.disabled = false;
   }
@@ -49,14 +51,13 @@ export const action = (handler) => async (event) => {
 export async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
-    toast("Link copied");
+    toast(t("common.copied"));
   } catch {
-    toast("Copy failed. Select the link and copy it manually.", "error");
+    toast(t("common.copyFailed"), "error");
   }
 }
 
-export const formatDate = (iso) =>
-  new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+export { formatDate } from "./i18n.js";
 
 export const pageUrl = (page) => new URL(page, location.href).href;
 
@@ -64,5 +65,53 @@ export const pageUrl = (page) => new URL(page, location.href).href;
 export function showStudio(name) {
   const chip = $("#studio-brand");
   chip.textContent = name;
+  chip.dir = "auto"; // the studio's name is the studio's own text, in either language
   chip.hidden = false;
+}
+
+// ---- language ---------------------------------------------------------------------------------------
+
+// Fills the elements a page marks for translation. English stays in the HTML as the fallback:
+//   data-i18n="key"                      the element's text
+//   data-i18n-attr="aria-label:key;..."  attributes (aria-label, placeholder, title, alt)
+//   data-i18n-title="key"                document.title
+export function applyTranslations(root = document) {
+  for (const node of root.querySelectorAll("[data-i18n]")) node.textContent = t(node.dataset.i18n);
+  for (const node of root.querySelectorAll("[data-i18n-attr]")) {
+    for (const pair of node.dataset.i18nAttr.split(";")) {
+      const [attribute, key] = pair.split(":").map((part) => part.trim());
+      if (attribute && key) node.setAttribute(attribute, t(key));
+    }
+  }
+  const titled = document.querySelector("[data-i18n-title]");
+  if (titled) document.title = t(titled.dataset.i18nTitle);
+}
+
+// A page with work that a reload would lose (the plan editor) registers a check here; the switch asks first.
+let leaveGuard = null;
+let reloading = false;
+export const setLeaveGuard = (isDirty) => (leaveGuard = isDirty);
+export const isLanguageReload = () => reloading; // lets a page's beforeunload prompt stand down: the user already agreed
+
+function switchLanguage(language) {
+  if (language === getLanguage()) return;
+  if (leaveGuard?.() && !confirm(t("lang.unsavedLeave"))) return;
+  setLanguage(language);
+  reloading = true;
+  location.reload();
+}
+
+// Two buttons at the end of the app bar. Each label is in its own language, so it can be found from either.
+export function mountLanguageSwitch() {
+  const bar = $(".appbar");
+  if (!bar || $(".lang-switch", bar)) return;
+  const current = getLanguage();
+  const option = (language, label) =>
+    h("button", { type: "button", lang: language, "aria-pressed": String(language === current), onclick: () => switchLanguage(language) }, label);
+  bar.append(h("div", { class: "lang-switch", role: "group", "aria-label": t("lang.label") }, option("en", "English"), option("he", "עברית")));
+}
+
+if (typeof document !== "undefined") {
+  applyTranslations();
+  mountLanguageSwitch();
 }

@@ -1,3 +1,5 @@
+import { formatNumber, t } from "./i18n.js";
+
 // Pure helpers for the design pages (brief, finishes, moodboard, consultant). No DOM, no network:
 // the limits mirror backend/app/schemas.py so a mistake is reported before the request is sent.
 
@@ -41,7 +43,7 @@ function wholeNumber(raw, label, max, fallback) {
   const text = String(raw ?? "").trim();
   if (text === "") return fallback;
   const value = Number(text);
-  if (!Number.isInteger(value) || value < 0 || value > max) throw new Error(`${label} must be a whole number from 0 to ${max.toLocaleString("en-US")}.`);
+  if (!Number.isInteger(value) || value < 0 || value > max) throw new Error(t("logic.wholeNumber", { label: t(label), max: formatNumber(max) }));
   return value;
 }
 
@@ -49,17 +51,17 @@ function wholeNumber(raw, label, max, fallback) {
 export function buildBriefPayload(values) {
   try {
     const styles = [...new Set(values.styles ?? [])];
-    if (styles.length > MAX_STYLES) throw new Error(`Choose at most ${MAX_STYLES} styles.`);
+    if (styles.length > MAX_STYLES) throw new Error(t("logic.maxStyles", { max: MAX_STYLES }));
     const colors = [...new Set((values.colors ?? []).map((color) => String(color).trim().toLowerCase()))];
-    if (colors.some((color) => !HEX.test(color))) throw new Error("Colours must be hex values such as #9f3c16.");
-    if (colors.length > MAX_COLORS) throw new Error(`Choose at most ${MAX_COLORS} colours.`);
-    const budget_min = wholeNumber(values.budget_min, "Minimum budget", MAX_MONEY, null);
-    const budget_max = wholeNumber(values.budget_max, "Maximum budget", MAX_MONEY, null);
-    if (budget_min !== null && budget_max !== null && budget_min > budget_max) throw new Error("Minimum budget must not exceed maximum budget.");
-    if (!CURRENCIES.includes(values.currency)) throw new Error("Choose a currency.");
+    if (colors.some((color) => !HEX.test(color))) throw new Error(t("logic.hexColors"));
+    if (colors.length > MAX_COLORS) throw new Error(t("logic.maxColors", { max: MAX_COLORS }));
+    const budget_min = wholeNumber(values.budget_min, "logic.fMinBudget", MAX_MONEY, null);
+    const budget_max = wholeNumber(values.budget_max, "logic.fMaxBudget", MAX_MONEY, null);
+    if (budget_min !== null && budget_max !== null && budget_min > budget_max) throw new Error(t("logic.budgetOrder"));
+    if (!CURRENCIES.includes(values.currency)) throw new Error(t("logic.currency"));
     const text = (key, label) => {
       const value = String(values[key] ?? "").trim();
-      if (value.length > MAX_TEXT) throw new Error(`${label} can be at most ${MAX_TEXT} characters.`);
+      if (value.length > MAX_TEXT) throw new Error(t("logic.maxText", { label: t(label), max: formatNumber(MAX_TEXT) }));
       return value;
     };
     return {
@@ -69,13 +71,13 @@ export function buildBriefPayload(values) {
         budget_min,
         budget_max,
         currency: values.currency,
-        adults: wholeNumber(values.adults, "Adults", MAX_PEOPLE, 1),
-        children: wholeNumber(values.children, "Children", MAX_PEOPLE, 0),
+        adults: wholeNumber(values.adults, "logic.fAdults", MAX_PEOPLE, 1),
+        children: wholeNumber(values.children, "logic.fChildren", MAX_PEOPLE, 0),
         pets: Boolean(values.pets),
-        lifestyle: text("lifestyle", "Lifestyle"),
-        needs: text("needs", "Needs"),
-        constraints: text("constraints", "Constraints"),
-        existing_items: text("existing_items", "Existing items"),
+        lifestyle: text("lifestyle", "logic.fLifestyle"),
+        needs: text("needs", "logic.fNeeds"),
+        constraints: text("constraints", "logic.fConstraints"),
+        existing_items: text("existing_items", "logic.fExisting"),
       },
     };
   } catch (error) {
@@ -134,10 +136,10 @@ export const boardPayload = (items) => ({
 
 // Returns a message for the user, or null when the file may be sent. The server checks the bytes again.
 export function validateImageFile(file) {
-  if (!file) return "Choose an image first.";
-  if (!IMAGE_TYPES.includes(file.type)) return "Only JPEG, PNG and WebP images are accepted.";
-  if (file.size === 0) return "The file is empty.";
-  if (file.size > MAX_IMAGE_BYTES) return "Images can be at most 5 MB.";
+  if (!file) return t("logic.chooseImage");
+  if (!IMAGE_TYPES.includes(file.type)) return t("logic.imageTypes");
+  if (file.size === 0) return t("logic.fileEmpty");
+  if (file.size > MAX_IMAGE_BYTES) return t("logic.imageTooBig");
   return null;
 }
 

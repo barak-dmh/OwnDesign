@@ -2,14 +2,23 @@
 import { api, requireSession, signOut } from "../api.js";
 import * as L from "../design-logic.js";
 import * as D from "../detection-logic.js";
+import { has, t, tn } from "../i18n.js";
 import { $, h, run, showStudio } from "../ui.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const requested = new URLSearchParams(location.search).get("project");
 const projectId = UUID.test(requested ?? "") ? requested : null; // anything else (like "..") is not used in an API path
 const base = `/v1/projects/${encodeURIComponent(projectId)}`;
-const SURFACE_LABEL = { floor: "Floor", walls: "Walls", ceiling: "Ceiling", cabinets: "Cabinets" };
-const KIND_LABEL = { inspiration: "Inspiration", existing_item: "Item I own" };
+const SURFACE_LABEL = { floor: t("design.surface.floor"), walls: t("design.surface.walls"), ceiling: t("design.surface.ceiling"), cabinets: t("design.surface.cabinets") };
+const KIND_LABEL = { inspiration: t("design.kindInspiration"), existing_item: t("design.kindOwnedShort") };
+
+// The catalog (styles, materials) and detected items come from the server in English; known ids are shown in the active language.
+const styleLabel = (style) => (has(`style.${style.id}.label`) ? t(`style.${style.id}.label`) : style.label);
+const styleDescription = (style) => (has(`style.${style.id}.description`) ? t(`style.${style.id}.description`) : style.description);
+const materialLabel = (material) => (has(`material.${material.id}`) ? t(`material.${material.id}`) : material.label);
+const roomTypeLabel = (type) => (has(`roomType.${type}`) ? t(`roomType.${type}`) : String(type).replaceAll("_", " "));
+const detectKey = (itemClass) => `detect.${String(itemClass).replaceAll(" ", "_")}`;
+const itemLabel = (item) => (has(detectKey(item.item_class)) ? t(detectKey(item.item_class)) : item.label);
 const TABS = ["brief", "finishes", "moodboard"];
 
 const state = {
@@ -33,12 +42,12 @@ function setStatus(node, message, kind = "ok") {
 // Runs a save / upload: the button is disabled while busy and the outcome is announced beside it.
 async function busy(button, status, work, done) {
   button.disabled = true;
-  setStatus(status, "Working…");
+  setStatus(status, t("common.working"));
   try {
     await work();
     setStatus(status, done);
   } catch (error) {
-    setStatus(status, error.message || "Something went wrong.", "error");
+    setStatus(status, error.message || t("common.error.generic"), "error");
   } finally {
     button.disabled = false;
   }
@@ -84,7 +93,9 @@ function initTabs() {
   for (const tab of TABS) $(`#tab-${tab}`).addEventListener("click", () => showTab(tab));
   $(".tablist").addEventListener("keydown", (event) => {
     const current = TABS.findIndex((tab) => $(`#tab-${tab}`).getAttribute("aria-selected") === "true");
-    const next = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: TABS.length - 1 }[event.key];
+    const forward = document.documentElement.dir === "rtl" ? "ArrowLeft" : "ArrowRight"; // the arrows follow the reading direction
+    const back = forward === "ArrowRight" ? "ArrowLeft" : "ArrowRight";
+    const next = { [forward]: current + 1, [back]: current - 1, Home: 0, End: TABS.length - 1 }[event.key];
     if (next === undefined) return;
     event.preventDefault();
     showTab(TABS[(next + TABS.length) % TABS.length], true);
@@ -98,6 +109,7 @@ function initTabs() {
 function renderBriefStyles() {
   const full = state.styles.length >= L.MAX_STYLES;
   $("#style-count").textContent = `${state.styles.length} / ${L.MAX_STYLES}`;
+  $("#style-count").dir = "ltr";
   const focused = document.activeElement?.dataset?.style;
   $("#brief-styles").replaceChildren(
     ...state.catalog.styles.map((style) => {
@@ -115,8 +127,8 @@ function renderBriefStyles() {
             renderBriefStyles();
           },
         },
-        h("span", {}, style.label),
-        h("small", {}, style.description),
+        h("span", {}, styleLabel(style)),
+        h("small", {}, styleDescription(style)),
       );
     }),
   );
@@ -132,13 +144,13 @@ function renderBriefColors() {
         "li",
         {},
         swatch(color),
-        h("span", { class: "mono" }, color),
+        h("span", { class: "mono", dir: "ltr" }, color),
         h(
           "button",
           {
             type: "button",
             class: "ghost",
-            "aria-label": `Remove colour ${color}`,
+            "aria-label": t("design.removeColour", { color }),
             onclick: () => {
               state.colors = state.colors.filter((item) => item !== color);
               renderBriefColors();
@@ -171,7 +183,7 @@ function fillBrief(brief) {
 function initBrief() {
   $("#color-add").addEventListener("click", () => {
     const next = L.addColor(state.colors, $("#color-pick").value);
-    setStatus($("#brief-status"), next === state.colors ? "That colour is already in the list." : "");
+    setStatus($("#brief-status"), next === state.colors ? t("design.colorExists") : "");
     state.colors = next;
     renderBriefColors();
   });
@@ -193,7 +205,7 @@ function initBrief() {
       existing_items: form.existing_items.value,
     });
     if (error) return setStatus($("#brief-status"), error, "error");
-    busy($("#brief-save"), $("#brief-status"), async () => fillBrief((await api(`${base}/brief`, { method: "PUT", body: payload })).brief), "Brief saved.");
+    busy($("#brief-save"), $("#brief-status"), async () => fillBrief((await api(`${base}/brief`, { method: "PUT", body: payload })).brief), t("design.briefSaved"));
   });
 }
 
@@ -213,7 +225,7 @@ function surfacePicker(room, surface) {
         checked: (state.finishes[key] ?? "") === value,
         onchange: () => {
           state.finishes = { ...state.finishes, [key]: value };
-          setStatus($("#finishes-status"), "Unsaved changes.");
+          setStatus($("#finishes-status"), t("common.unsaved"));
         },
       }),
       color === null ? h("span", { class: "swatch-dot none", "aria-hidden": "true" }) : swatch(color),
@@ -223,7 +235,7 @@ function surfacePicker(room, surface) {
     "fieldset",
     { class: "surface" },
     h("legend", {}, SURFACE_LABEL[surface] ?? surface),
-    h("div", { class: "swatches" }, option("", "Not chosen", null), L.materialsForSurface(state.catalog.materials, surface).map((material) => option(material.id, material.label, material.color))),
+    h("div", { class: "swatches" }, option("", t("design.notChosen"), null), L.materialsForSurface(state.catalog.materials, surface).map((material) => option(material.id, materialLabel(material), material.color))),
   );
 }
 
@@ -235,8 +247,8 @@ function renderFinishes() {
     ...state.rooms.map((room) =>
       h(
         "section",
-        { class: "card room-finishes", "aria-label": `Materials for ${room.name}` },
-        h("div", { class: "row between" }, h("h2", {}, room.name), room.type && h("span", { class: "chip" }, room.type.replaceAll("_", " "))),
+        { class: "card room-finishes", "aria-label": t("design.materialsFor", { name: room.name }) },
+        h("div", { class: "row between" }, h("h2", { dir: "auto" }, room.name), room.type && h("span", { class: "chip" }, roomTypeLabel(room.type))),
         h("div", { class: "surfaces" }, state.catalog.surfaces.map((surface) => surfacePicker(room, surface))),
       ),
     ),
@@ -252,14 +264,14 @@ function initFinishes() {
         const selections = L.finishSelections(state.rooms, state.catalog.surfaces, state.catalog.materials, state.finishes);
         state.finishes = L.finishesToMap(await api(`${base}/finishes`, { method: "PUT", body: { selections } }));
       },
-      "Materials saved.",
+      t("design.materialsSaved"),
     ),
   );
 }
 
 // ---- moodboard --------------------------------------------------------------------------------------
 
-function boardChanged(message = "Unsaved changes.") {
+function boardChanged(message = t("common.unsaved")) {
   renderBoard();
   renderBoardSources();
   renderAssets();
@@ -269,18 +281,18 @@ function boardChanged(message = "Unsaved changes.") {
 function boardView(item) {
   if (item.kind === "style") {
     const style = styleById(item.ref);
-    return { title: style?.label ?? item.ref, kind: "Style", preview: h("div", { class: "preview" }, icon("style")) };
+    return { title: style ? styleLabel(style) : item.ref, kind: t("design.board.style"), preview: h("div", { class: "preview" }, icon("style")) };
   }
   if (item.kind === "material") {
     const material = materialById(item.ref);
     const preview = h("div", { class: "preview" });
     preview.style.backgroundColor = L.swatchColor(material?.color);
-    return { title: material?.label ?? item.ref, kind: "Material", preview };
+    return { title: material ? materialLabel(material) : item.ref, kind: t("design.board.material"), preview };
   }
   const asset = assetById(item.ref);
   const url = L.safeImageUrl(item.url || asset?.url);
-  const title = asset?.caption || KIND_LABEL[asset?.kind] || "Image";
-  return { title, kind: "Image", preview: url ? h("img", { class: "preview", src: url, alt: "", loading: "lazy" }) : h("div", { class: "preview" }, icon("image")) };
+  const title = asset?.caption || KIND_LABEL[asset?.kind] || t("design.board.image");
+  return { title, kind: t("design.board.image"), preview: url ? h("img", { class: "preview", src: url, alt: "", loading: "lazy" }) : h("div", { class: "preview" }, icon("image")) };
 }
 
 function renderBoard() {
@@ -292,7 +304,7 @@ function renderBoard() {
       const noteId = `note-${index}`;
       const move = (delta) => () => {
         state.board = L.moveItem(state.board, index, delta);
-        boardChanged(`${view.title} moved to position ${index + delta + 1} of ${state.board.length}. Unsaved changes.`);
+        boardChanged(t("design.board.moved", { title: view.title, pos: index + delta + 1, total: state.board.length }));
         // Keep the keyboard on the moved item; at either end the pressed button is disabled, so use the other one.
         const row = $("#board").children[index + delta];
         (row.querySelector(`[data-move="${delta}"]:not(:disabled)`) ?? row.querySelector("[data-move]:not(:disabled)"))?.focus();
@@ -304,33 +316,34 @@ function renderBoard() {
         h(
           "div",
           { class: "board-text" },
-          h("div", { class: "row between" }, h("strong", {}, view.title), h("span", { class: "chip" }, view.kind)),
-          h("label", { for: noteId, class: "sr-only" }, `Note for ${view.title}`),
+          h("div", { class: "row between" }, h("strong", { dir: "auto" }, view.title), h("span", { class: "chip" }, view.kind)),
+          h("label", { for: noteId, class: "sr-only" }, t("design.board.noteFor", { title: view.title })),
           h("input", {
             id: noteId,
             value: item.note ?? "",
             maxLength: L.MAX_NOTE,
-            placeholder: "Add a note",
+            placeholder: t("design.board.addNote"),
+            dir: "auto",
             oninput: (event) => {
               state.board = L.setBoardNote(state.board, item.kind, item.ref, event.target.value);
-              setStatus($("#board-status"), "Unsaved changes.");
+              setStatus($("#board-status"), t("common.unsaved"));
             },
           }),
         ),
         h(
           "div",
           { class: "board-actions" },
-          h("button", { type: "button", "data-move": "-1", disabled: index === 0, "aria-label": `Move ${view.title} up`, onclick: move(-1) }, icon("arrow_upward")),
-          h("button", { type: "button", "data-move": "1", disabled: index === state.board.length - 1, "aria-label": `Move ${view.title} down`, onclick: move(1) }, icon("arrow_downward")),
+          h("button", { type: "button", "data-move": "-1", disabled: index === 0, "aria-label": t("design.board.moveUp", { title: view.title }), onclick: move(-1) }, icon("arrow_upward")),
+          h("button", { type: "button", "data-move": "1", disabled: index === state.board.length - 1, "aria-label": t("design.board.moveDown", { title: view.title }), onclick: move(1) }, icon("arrow_downward")),
           h(
             "button",
             {
               type: "button",
               class: "danger",
-              "aria-label": `Remove ${view.title} from the board`,
+              "aria-label": t("design.board.removeFrom", { title: view.title }),
               onclick: () => {
                 state.board = L.removeBoardItem(state.board, item.kind, item.ref);
-                boardChanged(`${view.title} removed. Unsaved changes.`);
+                boardChanged(t("design.board.removedMsg", { title: view.title }));
                 $("#board-save").focus();
               },
             },
@@ -344,16 +357,16 @@ function renderBoard() {
 
 function addToBoard(kind, ref, title) {
   const next = L.addBoardItem(state.board, kind, ref);
-  if (next === state.board) return setStatus($("#board-status"), `The board holds at most ${L.MAX_BOARD_ITEMS} items.`, "error");
+  if (next === state.board) return setStatus($("#board-status"), t("design.board.full", { max: L.MAX_BOARD_ITEMS }), "error");
   state.board = next;
-  boardChanged(`${title} added to the board. Unsaved changes.`);
+  boardChanged(t("design.board.added", { title }));
 }
 
 function renderBoardSources() {
   const source = (kind, ref, label, lead) =>
-    h("button", { type: "button", class: "swatch", disabled: L.onBoard(state.board, kind, ref), "aria-label": `Add ${label} to the board`, onclick: () => addToBoard(kind, ref, label) }, lead, label);
-  $("#board-styles").replaceChildren(...state.catalog.styles.map((style) => source("style", style.id, style.label, icon("add"))));
-  $("#board-materials").replaceChildren(...state.catalog.materials.map((material) => source("material", material.id, material.label, swatch(material.color))));
+    h("button", { type: "button", class: "swatch", disabled: L.onBoard(state.board, kind, ref), "aria-label": t("design.board.addAria", { label }), onclick: () => addToBoard(kind, ref, label) }, lead, label);
+  $("#board-styles").replaceChildren(...state.catalog.styles.map((style) => source("style", style.id, styleLabel(style), icon("add"))));
+  $("#board-materials").replaceChildren(...state.catalog.materials.map((material) => source("material", material.id, materialLabel(material), swatch(material.color))));
 }
 
 function renderAssets() {
@@ -361,11 +374,11 @@ function renderAssets() {
   $("#assets-empty").hidden = state.assets.length > 0;
   $("#assets").replaceChildren(
     ...state.assets.map((asset) => {
-      const name = asset.caption || KIND_LABEL[asset.kind] || "Image";
+      const name = asset.caption || KIND_LABEL[asset.kind] || t("design.board.image");
       const url = L.safeImageUrl(asset.url);
-      const remove = h("button", { type: "button", class: "danger", "aria-label": `Delete image ${name}` }, icon("delete"));
+      const remove = h("button", { type: "button", class: "danger", "aria-label": t("design.asset.delete", { name }) }, icon("delete"));
       remove.addEventListener("click", () => {
-        if (!confirm(`Delete the image "${name}"? This cannot be undone.`)) return;
+        if (!confirm(t("design.asset.confirm", { name }))) return;
         busy(
           remove,
           $("#upload-status"),
@@ -377,7 +390,7 @@ function renderAssets() {
             renderBoard();
             $("#upload-file").focus();
           },
-          "Image deleted.",
+          t("design.asset.deleted"),
         );
       });
       return h(
@@ -385,12 +398,12 @@ function renderAssets() {
         { class: "asset" },
         url ? h("img", { src: url, alt: name, loading: "lazy" }) : h("div", { class: "preview" }, icon("image")),
         h("span", { class: "chip" }, KIND_LABEL[asset.kind] ?? asset.kind),
-        asset.caption && h("span", { class: "small caption" }, asset.caption),
+        asset.caption && h("span", { class: "small caption", dir: "auto" }, asset.caption),
         h(
           "div",
           { class: "board-actions" },
-          h("button", { type: "button", disabled: L.onBoard(state.board, "asset", asset.id), "aria-label": `Add image ${name} to the board`, onclick: () => addToBoard("asset", asset.id, name) }, icon("add"), "Board"),
-          asset.kind === "existing_item" && h("button", { type: "button", "aria-label": `Detect items in image ${name}`, onclick: () => openDetect(asset, name) }, icon("center_focus_strong"), "Detect items"),
+          h("button", { type: "button", disabled: L.onBoard(state.board, "asset", asset.id), "aria-label": t("design.asset.addAria", { name }), onclick: () => addToBoard("asset", asset.id, name) }, icon("add"), t("design.asset.boardBtn")),
+          asset.kind === "existing_item" && h("button", { type: "button", "aria-label": t("design.asset.detectAria", { name }), onclick: () => openDetect(asset, name) }, icon("center_focus_strong"), t("design.asset.detectBtn")),
           remove,
         ),
       );
@@ -412,31 +425,31 @@ function openDetect(asset, name) {
   $("#detect-accept").disabled = true;
   const token = {};
   detection = { token, asset, groups: [] };
-  setStatus($("#detect-status"), "Looking for items…");
+  setStatus($("#detect-status"), t("design.detect.looking"));
   dialog.showModal();
   api(`${base}/assets/${encodeURIComponent(asset.id)}/detect`, { method: "POST" })
     .then(({ items }) => detection.token === token && showDetections(items))
-    .catch((error) => detection.token === token && setStatus($("#detect-status"), error.message || "Something went wrong.", "error"));
+    .catch((error) => detection.token === token && setStatus($("#detect-status"), error.message || t("common.error.generic"), "error"));
 }
 
 function showDetections(items) {
   for (const item of items) {
-    const box = h("div", { class: `detect-box${item.confidence >= D.SURE ? "" : " unsure"}`, "aria-hidden": "true" }, h("span", {}, item.label));
+    const box = h("div", { class: `detect-box${item.confidence >= D.SURE ? "" : " unsure"}`, "aria-hidden": "true" }, h("span", {}, itemLabel(item)));
     Object.assign(box.style, D.boxStyle(item.box));
     $("#detect-frame").append(box);
   }
   detection.groups = D.groupDetections(items);
   if (detection.groups.length === 0) {
-    setStatus($("#detect-status"), "No furniture was recognised in this photo.");
+    setStatus($("#detect-status"), t("design.detect.none"));
     return;
   }
-  setStatus($("#detect-status"), `Found ${detection.groups.length} kind${detection.groups.length === 1 ? "" : "s"} of item. Tick the ones you are keeping.`);
+  setStatus($("#detect-status"), tn("design.detect.found", detection.groups.length));
   $("#detect-list").replaceChildren(
     ...detection.groups.map((group) => {
       const id = `keep-${group.item_class.replace(/\W/g, "-")}`;
       const tick = h("input", { type: "checkbox", id, checked: group.sure, "data-class": group.item_class, ...(group.sure ? {} : { "aria-describedby": `${id}-unsure` }) });
-      const quantity = h("input", { type: "number", min: 1, max: 20, step: 1, value: group.quantity, "aria-label": `How many: ${group.label}`, "data-quantity": group.item_class });
-      return h("li", {}, tick, h("label", { for: id, class: "plain" }, group.label), quantity, !group.sure && h("span", { class: "chip", id: `${id}-unsure` }, "Not sure"));
+      const quantity = h("input", { type: "number", min: 1, max: 20, step: 1, value: group.quantity, "aria-label": t("design.detect.howMany", { label: itemLabel(group) }), "data-quantity": group.item_class });
+      return h("li", {}, tick, h("label", { for: id, class: "plain" }, itemLabel(group)), quantity, !group.sure && h("span", { class: "chip", id: `${id}-unsure` }, t("design.detect.notSure")));
     }),
   );
   $("#detect-choices").hidden = false;
@@ -460,16 +473,17 @@ function renderOwned() {
   $("#owned-block").hidden = state.owned.length === 0;
   $("#owned-items").replaceChildren(
     ...state.owned.map((item) => {
-      const name = item.quantity > 1 ? `${item.label} × ${item.quantity}` : item.label;
-      const remove = h("button", { type: "button", class: "danger", "aria-label": `Remove ${name} from my items` }, icon("close"));
+      const label = itemLabel(item);
+      const name = item.quantity > 1 ? `${label} × ${item.quantity}` : label;
+      const remove = h("button", { type: "button", class: "danger", "aria-label": t("design.owned.removeAria", { name }) }, icon("close"));
       remove.addEventListener("click", () =>
         busy(remove, $("#brief-status"), async () => {
           await api(`${base}/owned-items/${encodeURIComponent(item.id)}`, { method: "DELETE" });
           state.owned = state.owned.filter((other) => other.id !== item.id);
           renderOwned();
-        }, `Removed ${name} from my items. The brief text is unchanged.`),
+        }, t("design.owned.removed", { name })),
       );
-      return h("li", {}, h("span", {}, name), remove);
+      return h("li", {}, h("span", { dir: "auto" }, name), remove);
     }),
   );
 }
@@ -491,8 +505,8 @@ function initDetection() {
       state.owned = [...state.owned, ...result.items];
       renderOwned();
       dialog.close();
-      setStatus($("#upload-status"), "Added to your brief and to “My items”.");
-    }, "Added."),
+      setStatus($("#upload-status"), t("design.detect.added"));
+    }, t("design.detect.addedShort")),
   );
 }
 
@@ -507,7 +521,7 @@ function initMoodboard() {
         renderBoardSources();
         renderAssets();
       },
-      "Moodboard saved.",
+      t("design.board.saved"),
     ),
   );
   $("#upload-form").addEventListener("submit", (event) => {
@@ -529,7 +543,7 @@ function initMoodboard() {
         state.assets = await api(`${base}/assets`); // the upload answer has no link; the list carries signed links
         renderAssets();
       },
-      "Image uploaded. Use its Board button to add it to the moodboard.",
+      t("design.asset.uploaded"),
     );
   });
 }
@@ -559,9 +573,11 @@ run(async () => {
   state.owned = owned;
 
   const query = `?project=${encodeURIComponent(projectId)}`;
-  document.title = `${project.name} · Brief & materials`;
+  document.title = t("title.designNamed", { name: project.name });
   $("#project-name").textContent = project.name;
+  $("#project-name").dir = "auto";
   $("#crumb-name").textContent = project.name;
+  $("#crumb-name").dir = "auto";
   showStudio(project.studio.name);
   $("#nav-projects").href = project.my_role === "designer" ? "studio.html" : "projects.html";
   $("#nav-editor").href = `editor.html${query}`;

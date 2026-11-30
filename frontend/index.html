@@ -4,35 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self'">
+  <script src="js/lang-boot.js"></script>
   <title>Atelier</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
   <header class="appbar">
     <a class="brand" href="index.html">ATELIER</a>
-    <nav><a class="button" href="auth.html">Sign in</a></nav>
+    <nav><a class="button" href="auth.html" data-i18n="common.signIn">Sign in</a></nav>
   </header>
   <main class="page">
     <section class="hero">
-      <h1>Plan your home before you meet your designer.</h1>
-      <p class="muted">Draw your floor plan, try layouts and furniture, and hand your interior designer a clear starting point instead of a blank page.</p>
+      <h1 data-i18n="home.headline">Plan your home before you meet your designer.</h1>
+      <p class="muted" data-i18n="home.lead">Draw your floor plan, try layouts and furniture, and hand your interior designer a clear starting point instead of a blank page.</p>
     </section>
     <div class="row">
       <section class="card grow">
-        <h2>I'm an interior designer</h2>
-        <p class="muted">Create a studio, share your link with clients, and review their plans in one place.</p>
-        <a class="button primary" href="auth.html?mode=signup&role=studio">Create a studio</a>
+        <h2 data-i18n="home.designer.title">I'm an interior designer</h2>
+        <p class="muted" data-i18n="home.designer.text">Create a studio, share your link with clients, and review their plans in one place.</p>
+        <a class="button primary" href="auth.html?mode=signup&role=studio" data-i18n="home.designer.cta">Create a studio</a>
       </section>
       <section class="card grow">
-        <h2>I'm a client</h2>
-        <p class="muted">Open the link your designer sent you to start planning. Already started?</p>
-        <a class="button" href="auth.html">Sign in to my projects</a>
+        <h2 data-i18n="home.client.title">I'm a client</h2>
+        <p class="muted" data-i18n="home.client.text">Open the link your designer sent you to start planning. Already started?</p>
+        <a class="button" href="auth.html" data-i18n="home.client.cta">Sign in to my projects</a>
       </section>
     </div>
-    <p class="muted small">Plans made here are conceptual. They are not architectural, structural or construction documents.</p>
+    <p class="muted small" data-i18n="home.disclaimer">Plans made here are conceptual. They are not architectural, structural or construction documents.</p>
   </main>
+  <script type="module" src="js/pages/home.js"></script>
 </body>
 </html>

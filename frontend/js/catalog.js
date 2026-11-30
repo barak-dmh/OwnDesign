@@ -1,6 +1,8 @@
+import { t } from "./i18n.js";
+
 // Generic furniture and fixtures with typical dimensions in centimetres (width x depth).
 // `review` marks wet-area and kitchen fixtures: moving them is conceptual until a professional reviews it.
-export const FURNITURE = [
+const CATALOG = [
   { type: "sofa", label: "Sofa", group: "Living", w: 200, d: 90 },
   { type: "armchair", label: "Armchair", group: "Living", w: 85, d: 85 },
   { type: "coffee-table", label: "Coffee table", group: "Living", w: 110, d: 60 },
@@ -22,17 +24,19 @@ export const FURNITURE = [
   { type: "vanity", label: "Vanity", group: "Bathroom", w: 80, d: 50, review: true },
 ];
 
+// Labels are looked up once at load: the page reloads when the language changes.
+export const FURNITURE = CATALOG.map((item) => ({ ...item, label: t(`furniture.${item.type}`), group: t(`furniture.group.${item.group}`) }));
+
 export const FURNITURE_BY_TYPE = new Map(FURNITURE.map((item) => [item.type, item]));
 
 export const ROOM_TYPES = [
-  ["living", "Living room"],
-  ["kitchen", "Kitchen"],
-  ["bedroom", "Bedroom"],
-  ["bathroom", "Bathroom"],
-  ["hallway", "Hallway"],
-  ["balcony", "Balcony"],
-  ["other", "Other"],
+  ["living", t("roomType.living")],
+  ["kitchen", t("roomType.kitchen")],
+  ["bedroom", t("roomType.bedroom")],
+  ["bathroom", t("roomType.bathroom")],
+  ["hallway", t("roomType.hallway")],
+  ["balcony", t("roomType.balcony")],
+  ["other", t("roomType.other")],
 ];
 
-export const REVIEW_NOTE =
-  "Changes to walls, openings, kitchens and bathrooms are conceptual until reviewed by a qualified professional.";
+export const REVIEW_NOTE = t("catalog.reviewNote");

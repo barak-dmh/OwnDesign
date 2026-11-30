@@ -1,6 +1,7 @@
 // First-person walkthrough of a plan. Loaded only when it is opened, so the 2D editor does not carry three.js.
 // Scene axes: plan x -> x, plan y -> z, height -> y. One unit is one centimetre.
 import * as THREE from "../../vendor/three-0.180.0/three.module.min.js";
+import { t } from "../i18n.js";
 import { planBox, roomBox } from "../plan.js";
 import { FURNITURE_HEIGHT, HEIGHT, startPoint, walk, wallSolids } from "../plan3d.js";
 
@@ -75,7 +76,7 @@ export function startWalk(root, plan, onExit) {
   const canvas = renderer.domElement;
   canvas.tabIndex = 0;
   canvas.setAttribute("role", "application");
-  canvas.setAttribute("aria-label", "3D view. W and S or up and down arrows walk, A and D step sideways, left and right arrows turn, Escape returns to the 2D plan.");
+  canvas.setAttribute("aria-label", t("editor.walkAria3d"));
 
   const { scene, dispose } = buildScene(plan, solids);
   const camera = new THREE.PerspectiveCamera(70, 1, 2, 100_000);

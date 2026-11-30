@@ -1,4 +1,5 @@
 import { ROOM_TYPES } from "../catalog.js";
+import { formatArea, t } from "../i18n.js";
 import { emptyPlan, fromRooms, metres, planBox, roomBox } from "../plan.js";
 import { svg } from "../editor/render.js";
 import { KEYS, load, save } from "../store.js";
@@ -8,20 +9,20 @@ const MAX_ROOMS = 30;
 const MIN_CM = 50;
 const MAX_CM = 3000;
 const PRESETS = [
-  { label: "Living Room", icon: "weekend", type: "living", width: 500, length: 400 },
-  { label: "Primary Bed", icon: "bed", type: "bedroom", width: 400, length: 350 },
-  { label: "Kitchen", icon: "countertops", type: "kitchen", width: 350, length: 300 },
-  { label: "Bathroom", icon: "bathtub", type: "bathroom", width: 250, length: 200 },
-  { label: "Home Office", icon: "desk", type: "other", width: 300, length: 300 },
-  { label: "Custom", icon: "add_circle", type: "other", width: 300, length: 300 },
+  { id: "living", label: t("wizard.preset.living"), icon: "weekend", type: "living", width: 500, length: 400 },
+  { id: "primary", label: t("wizard.preset.primary"), icon: "bed", type: "bedroom", width: 400, length: 350 },
+  { id: "kitchen", label: t("wizard.preset.kitchen"), icon: "countertops", type: "kitchen", width: 350, length: 300 },
+  { id: "bathroom", label: t("wizard.preset.bathroom"), icon: "bathtub", type: "bathroom", width: 250, length: 200 },
+  { id: "office", label: t("wizard.preset.office"), icon: "desk", type: "other", width: 300, length: 300 },
+  { id: "custom", label: t("wizard.preset.custom"), icon: "add_circle", type: "other", width: 300, length: 300 },
 ];
 
 const studio = load(KEYS.studio);
 const form = $("#wizard");
 // Rooms are replaced, never mutated: each edit builds a new array.
 let rooms = [
-  { name: "Living Room", type: "living", width: 500, length: 400 },
-  { name: "Primary Bed", type: "bedroom", width: 400, length: 350 },
+  { name: t("wizard.preset.living"), type: "living", width: 500, length: 400 },
+  { name: t("wizard.preset.primary"), type: "bedroom", width: 400, length: 350 },
 ];
 let current = 0;
 
@@ -45,7 +46,7 @@ function renderEditor() {
   const room = rooms[current];
   $("#room-editor").hidden = !room;
   if (!room) return;
-  $("#room-id").textContent = `ROOM R-${String(current + 1).padStart(2, "0")}`;
+  $("#room-id").textContent = t("wizard.roomCode", { n: String(current + 1).padStart(2, "0") });
   $("#room-name").value = room.name;
   $("#room-type").value = room.type;
   $("#room-width").value = metres(room.width);
@@ -67,7 +68,7 @@ function renderPreview() {
       const rect = svg("rect", { x: b.x, y: b.y, width: b.w, height: b.h, class: i === current ? "room current" : "room" });
       rect.addEventListener("click", () => setRooms(rooms, i));
       const name = svg("text", { x: cx, y: cy, "text-anchor": "middle", "font-size": font, "font-weight": 500 }, rooms[i].name.toUpperCase());
-      const size = svg("text", { x: cx, y: cy + font * 1.3, "text-anchor": "middle", "font-size": font * 0.8 }, `${area(rooms[i]).toFixed(1)} m²`);
+      const size = svg("text", { x: cx, y: cy + font * 1.3, "text-anchor": "middle", "font-size": font * 0.8 }, formatArea(area(rooms[i])));
       return [rect, name, size];
     }),
   );
@@ -76,10 +77,10 @@ function renderPreview() {
 function renderDerived() {
   const room = rooms[current];
   const total = rooms.reduce((sum, each) => sum + area(each), 0);
-  if (room) $("#room-area").textContent = `${area(room).toFixed(2)} m²`;
-  $("#total-area").textContent = `${total.toFixed(1)} m²`;
-  $("#total-chip").textContent = `Total: ${total.toFixed(1)} m²`;
-  $("#room-count").textContent = `${rooms.length} configured`;
+  if (room) $("#room-area").textContent = formatArea(area(room), 2);
+  $("#total-area").textContent = formatArea(total);
+  $("#total-chip").textContent = t("wizard.total", { area: formatArea(total) });
+  $("#room-count").textContent = t("wizard.configured", { count: rooms.length });
   $("#no-rooms").hidden = rooms.length > 0;
   $("#room-list").replaceChildren(
     ...rooms.map((each, i) =>
@@ -89,14 +90,14 @@ function renderDerived() {
         h(
           "div",
           { class: "grow" },
-          h("div", { class: "name" }, each.name || "Unnamed room"),
-          h("div", { class: "code" }, `${metres(each.width)} × ${metres(each.length)} m`),
+          h("div", { class: "name", dir: "auto" }, each.name || t("wizard.unnamedRoom")),
+          h("div", { class: "code" }, `${metres(each.width)} × ${metres(each.length)} ${t("unit.m")}`),
         ),
-        h("span", { class: "mono" }, `${area(each).toFixed(1)} m²`),
-        h("button", { type: "button", "aria-label": `Edit ${each.name}`, onclick: () => setRooms(rooms, i) }, h("span", { class: "icon", "aria-hidden": "true" }, "edit")),
+        h("span", { class: "mono" }, formatArea(area(each))),
+        h("button", { type: "button", "aria-label": t("wizard.editRoom", { name: each.name }), onclick: () => setRooms(rooms, i) }, h("span", { class: "icon", "aria-hidden": "true" }, "edit")),
         h(
           "button",
-          { type: "button", "aria-label": `Delete ${each.name}`, onclick: () => setRooms(rooms.filter((_, j) => j !== i), current > i ? current - 1 : current) },
+          { type: "button", "aria-label": t("wizard.deleteNamed", { name: each.name }), onclick: () => setRooms(rooms.filter((_, j) => j !== i), current > i ? current - 1 : current) },
           h("span", { class: "icon", "aria-hidden": "true" }, "delete"),
         ),
       ),
@@ -119,8 +120,8 @@ function start() {
 
   $("#room-type").replaceChildren(...ROOM_TYPES.map(([value, label]) => h("option", { value }, label)));
   $("#presets").replaceChildren(
-    ...PRESETS.map(({ label, icon, ...room }) =>
-      h("button", { type: "button", onclick: () => addRoom({ name: label === "Custom" ? "New room" : label, ...room }) }, h("span", { class: "icon", "aria-hidden": "true" }, icon), label),
+    ...PRESETS.map(({ id, label, icon, ...room }) =>
+      h("button", { type: "button", onclick: () => addRoom({ name: id === "custom" ? t("wizard.newRoom") : label, ...room }) }, h("span", { class: "icon", "aria-hidden": "true" }, icon), label),
     ),
   );
 
@@ -139,7 +140,7 @@ function start() {
       input.dispatchEvent(new Event("input"));
     });
   }
-  $("#duplicate-room").addEventListener("click", () => addRoom({ ...rooms[current], name: `${rooms[current].name} copy`.slice(0, 80) }));
+  $("#duplicate-room").addEventListener("click", () => addRoom({ ...rooms[current], name: t("wizard.copyName", { name: rooms[current].name }).slice(0, 80) }));
   $("#delete-room").addEventListener("click", () => setRooms(rooms.filter((_, i) => i !== current)));
 
   form.addEventListener(
@@ -151,12 +152,12 @@ function start() {
       if (!blank && unnamed >= 0) {
         setRooms(rooms, unnamed);
         $("#room-name").focus();
-        throw new Error("Give every room a name before generating the canvas.");
+        throw new Error(t("wizard.err.nameRooms"));
       }
       const data = new FormData(form);
-      if (!data.get("name").trim()) throw new Error("Give your project a name.");
+      if (!data.get("name").trim()) throw new Error(t("wizard.err.nameProject"));
       const draft = { name: data.get("name").trim(), property_type: data.get("property_type"), studio, plan: blank ? emptyPlan() : fromRooms(named) };
-      if (!save(KEYS.draft, draft)) throw new Error("Your browser blocked local storage, so the plan cannot be kept. Allow site data and try again.");
+      if (!save(KEYS.draft, draft)) throw new Error(t("err.storageBlocked"));
       location.assign("editor.html");
     }),
   );

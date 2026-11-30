@@ -1,8 +1,9 @@
 // Studio branding preview: logo and colours applied to a sample client page. Nothing is saved or uploaded.
 import { DEFAULT_COLORS, PRESETS, checkColors, parseHex, themeTokens, validateLogoFile } from "../branding-logic.js";
+import { t } from "../i18n.js";
 import { $, h } from "../ui.js";
 
-const FIELDS = [["primary", "Primary colour"], ["background", "Background colour"], ["text", "Text colour"]];
+const FIELDS = [["primary", t("branding.fieldPrimary")], ["background", t("branding.fieldBackground")], ["text", t("branding.fieldText")]];
 let colors = { ...DEFAULT_COLORS };
 let logoUrl = null;
 let logoRequest = 0;
@@ -23,7 +24,7 @@ function render() {
   const { ok, textRatio, problems } = checkColors(colors);
   const status = $("#contrast");
   status.classList.toggle("error", !ok);
-  status.textContent = ok ? `Readable. Text contrast ${textRatio}:1.` : `${problems.join(" ")} This combination would not be saved.`;
+  status.textContent = ok ? t("branding.readable", { ratio: textRatio }) : t("branding.notSaved", { problems: problems.join(" ") });
 }
 
 const setColor = (key, value) => {
@@ -36,7 +37,7 @@ $("#presets").append(
     h(
       "button",
       { type: "button", id: `preset-${preset.id}`, class: "preset", onclick: () => { colors = { ...preset.colors }; render(); } },
-      h("span", {}, preset.name),
+      h("span", {}, t(`preset.${preset.id}`)),
       h("span", { class: "preset-swatches", "aria-hidden": "true" }, FIELDS.map(([key]) => {
         const swatch = h("span", { class: "swatch-dot" });
         swatch.style.background = preset.colors[key];
@@ -55,15 +56,15 @@ $("#colors").append(
       h(
         "div",
         { class: "linkbox" },
-        h("input", { type: "color", id: `pick-${key}`, "aria-label": `${label} picker`, oninput: (event) => setColor(key, event.target.value) }),
+        h("input", { type: "color", id: `pick-${key}`, "aria-label": t("branding.picker", { label }), oninput: (event) => setColor(key, event.target.value) }),
         h("input", {
-          type: "text", id: `hex-${key}`, "aria-label": `${label} hex code`, maxLength: 7, spellcheck: false,
+          type: "text", id: `hex-${key}`, "aria-label": t("branding.hex", { label }), maxLength: 7, spellcheck: false,
           onchange: (event) => {
             const value = parseHex(event.target.value);
             if (value) return setColor(key, value);
             event.target.setAttribute("aria-invalid", "true");
             $("#contrast").classList.add("error");
-            $("#contrast").textContent = `${label}: enter a six-digit hex code such as #9f3c16.`;
+            $("#contrast").textContent = t("branding.badHex", { label });
           },
         }),
       ),
@@ -97,7 +98,7 @@ $("#logo-file").addEventListener("change", async (event) => {
     await probe.decode(); // a file that only claims to be an image is refused
   } catch {
     URL.revokeObjectURL(url);
-    if (request === logoRequest) $("#logo-error").textContent = "This file could not be read as an image.";
+    if (request === logoRequest) $("#logo-error").textContent = t("branding.unreadable");
     return;
   }
   if (request !== logoRequest) return URL.revokeObjectURL(url); // a newer choice or removal won

@@ -3,21 +3,30 @@
 import { api, getSession, requireSession, signOut } from "../api.js";
 import { FURNITURE, FURNITURE_BY_TYPE } from "../catalog.js";
 import { paletteItems } from "../detection-logic.js";
+import { formatArea, has, t } from "../i18n.js";
 import * as P from "../plan.js";
 import { KEYS, load, save as store } from "../store.js";
-import { $, action, h, run, showStudio, toast } from "../ui.js";
+import { $, action, h, isLanguageReload, run, setLeaveGuard, showStudio, toast } from "../ui.js";
 import { renderInspector } from "./panel.js";
 import { attachPointer, zoomAt } from "./pointer.js";
 import { draw, visibleArea } from "./render.js";
 
 const TOOLS = [
-  { id: "select", icon: "near_me", key: "V", label: "Select and move" },
-  { id: "exterior", icon: "polyline", key: "W", label: "Draw exterior wall" },
-  { id: "partition", icon: "vertical_split", key: "P", label: "Draw partition" },
-  { id: "door", icon: "meeting_room", key: "D", label: "Place door" },
-  { id: "window", icon: "window", key: "N", label: "Place window" },
-  { id: "furniture", icon: "chair", key: "F", label: "Furniture catalog" },
+  { id: "select", icon: "near_me", key: "V", label: t("editor.tool.select") },
+  { id: "exterior", icon: "polyline", key: "W", label: t("editor.tool.exterior") },
+  { id: "partition", icon: "vertical_split", key: "P", label: t("editor.tool.partition") },
+  { id: "door", icon: "meeting_room", key: "D", label: t("editor.tool.door") },
+  { id: "window", icon: "window", key: "N", label: t("editor.tool.window") },
+  { id: "furniture", icon: "chair", key: "F", label: t("editor.tool.furniture") },
 ];
+const ROLE_LABEL = { designer: "common.roleDesigner", client: "common.roleClient", owner: "common.roleOwner" };
+const roleLabel = (role) => (ROLE_LABEL[role] ? t(ROLE_LABEL[role]) : role ?? "");
+// Owned items come from the server with English labels; the detected class gives the translated name.
+function ownedLabel(item) {
+  const itemClass = state.owned.find((owned) => owned.catalog_type === item.type)?.item_class;
+  const key = itemClass && `detect.${itemClass.replaceAll(" ", "_")}`;
+  return key && has(key) ? t(key) : item.label;
+}
 const VIEW_LIMIT = 99_000; // cm
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
@@ -126,7 +135,7 @@ function render() {
   }
   for (const button of $("#catalog").querySelectorAll("button")) button.setAttribute("aria-pressed", String(`furniture:${button.dataset.type}` === state.tool));
   $("#catalog").hidden = !state.catalogOpen;
-  $("#tool-name").textContent = state.tool.startsWith("furniture:") ? "Place furniture" : TOOLS.find((tool) => tool.id === state.tool).label;
+  $("#tool-name").textContent = state.tool.startsWith("furniture:") ? t("editor.tool.place") : TOOLS.find((tool) => tool.id === state.tool).label;
   $("#undo").disabled = state.history.past.length === 0;
   $("#redo").disabled = state.history.future.length === 0;
 
@@ -137,13 +146,17 @@ function render() {
 
   const zoom = `${Math.round(100 / visibleArea(canvas).scale)}%`;
   $("#zoom-level").textContent = zoom;
-  $("#status-zoom").textContent = `Zoom: ${zoom}`;
-  $("#context-area").textContent = `${P.planArea(plan).toFixed(1)} m²`;
+  $("#status-zoom").textContent = t("editor.zoomStatus", { zoom });
+  $("#context-area").textContent = formatArea(P.planArea(plan));
   const latest = state.versions?.[0];
-  $("#crumb-version").textContent = state.project ? `Plan Editor (${latest ? `v${latest.version_no}` : "no versions"}${isDirty() ? ", edited" : ""})` : "Plan Editor (Draft)";
+  $("#crumb-version").textContent = !state.project
+    ? t("editor.crumbDraft")
+    : latest
+      ? t(isDirty() ? "editor.crumbSavedEdited" : "editor.crumbSaved", { n: latest.version_no })
+      : t(isDirty() ? "editor.crumbNoneEdited" : "editor.crumbNone");
   $("#status-save").textContent = state.project
-    ? isDirty() ? "Unsaved changes" : latest ? `Saved · v${latest.version_no}` : "Nothing saved yet"
-    : state.signedIn ? "Draft · not saved to your account yet" : "Guest draft · kept in this browser only";
+    ? isDirty() ? t("editor.unsavedStatus") : latest ? t("editor.savedStatus", { n: latest.version_no }) : t("editor.nothingSaved")
+    : state.signedIn ? t("editor.signedDraft") : t("editor.guestDraft");
 }
 
 function fit() {
@@ -196,7 +209,7 @@ function placeAtCentre() {
     kind = "walls";
   } else if (tool === "door" || tool === "window") {
     const wall = state.selection?.kind === "walls" && plan.walls.find((candidate) => candidate.id === state.selection.id);
-    if (!wall) return toast("Select a wall first, then choose the door or window tool and press Enter.");
+    if (!wall) return toast(t("editor.selectWallFirst"));
     next = P.addOpening(plan, wall.id, tool, P.wallLength(wall) / 2);
     kind = "openings";
   } else {
@@ -232,8 +245,8 @@ async function openWalk() {
     root.hidden = true;
     for (const node of behind) node.inert = false;
     button.disabled = false;
-    const reason = error instanceof RangeError ? error.message : "This browser or device may not support WebGL.";
-    toast(`The 3D view could not start. ${reason}`, "error");
+    const reason = error instanceof RangeError ? error.message : t("editor.webglReason");
+    toast(t("editor.walkFailed", { reason }), "error");
   }
 }
 
@@ -284,7 +297,7 @@ async function loadVersion(summary) {
   if (!version) return;
   editor.commit(version.geometry, null);
   fit();
-  toast(`Loaded v${version.version_no}. Save to make it the newest version, or Undo to go back.`);
+  toast(t("editor.loadedVersion", { n: version.version_no }));
 }
 
 function openSave() {
@@ -320,7 +333,7 @@ async function savePlan(label) {
   state.saved = plan;
   state.versions = [version, ...state.versions];
   render();
-  toast(`Saved as v${version.version_no}`);
+  toast(t("editor.savedAs", { n: version.version_no }));
 }
 
 function buildChrome(name, role) {
@@ -338,12 +351,12 @@ function buildChrome(name, role) {
   $("#catalog").replaceChildren(
     ...(mine.length
       ? [
-          h("span", { class: "label", id: "my-items-label" }, "My items"),
+          h("span", { class: "label", id: "my-items-label" }, t("editor.myItems")),
           h("div", { class: "items", role: "group", "aria-labelledby": "my-items-label" },
             mine.map((item) =>
-              h("button", { type: "button", "data-type": item.type, "aria-label": `My ${item.label.toLowerCase()}${item.quantity > 1 ? `, ${item.quantity} owned` : ""}`, onclick: () => chooseTool(`furniture:${item.type}`) },
-                item.label,
-                h("span", { class: "code" }, item.quantity > 1 ? `× ${item.quantity} owned` : "owned"),
+              h("button", { type: "button", "data-type": item.type, "aria-label": t("editor.myItemAria", { label: ownedLabel(item).toLowerCase(), owned: item.quantity > 1 ? t("editor.ownedAria", { n: item.quantity }) : "" }), onclick: () => chooseTool(`furniture:${item.type}`) },
+                ownedLabel(item),
+                h("span", { class: "code" }, item.quantity > 1 ? t("editor.ownedQty", { n: item.quantity }) : t("editor.owned")),
               ),
             ),
           ),
@@ -362,11 +375,13 @@ function buildChrome(name, role) {
     ]),
   );
 
-  document.title = `${name} · 2D Canvas`;
+  document.title = t("title.editorNamed", { name });
   $("#crumb-name").textContent = name;
+  $("#crumb-name").dir = "auto";
   $("#context-name").textContent = name;
+  $("#context-name").dir = "auto";
   $("#context-role").textContent = role;
-  $("#account").textContent = state.signedIn ? "Sign out" : "Sign in";
+  $("#account").textContent = state.signedIn ? t("common.signOut") : t("common.signIn");
   $("#account").addEventListener("click", () => (state.signedIn ? signOut() : location.assign("auth.html?next=editor.html")));
   $("#home-link").href = state.signedIn ? "projects.html" : "index.html";
 
@@ -397,8 +412,9 @@ function buildChrome(name, role) {
   });
   document.addEventListener("keydown", onKey);
   window.addEventListener("resize", render);
+  // The language switch asks for its own confirmation first (setLeaveGuard below), so the browser does not ask twice.
   window.addEventListener("beforeunload", (event) => {
-    if (isDirty()) event.preventDefault();
+    if (isDirty() && !isLanguageReload()) event.preventDefault();
   });
 }
 
@@ -417,11 +433,11 @@ run(async () => {
     ]);
     plan = state.versions.length ? (await api(`${base}/versions/latest`)).geometry : P.emptyPlan();
     name = state.project.name;
-    role = `Editing as ${state.project.my_role}`;
+    role = t("editor.editingAs", { role: roleLabel(state.project.my_role) });
     showStudio(state.project.studio.name);
     // Starting over from the wizard would discard this saved plan's context, so those links go to the project list.
     $("#tab-wizard").href = state.project.my_role === "designer" ? "studio.html" : "projects.html";
-    $("#tab-wizard").textContent = "All projects";
+    $("#tab-wizard").textContent = t("common.allProjects");
     $("#nav-wizard").hidden = true;
     // The brief and the consultant belong to a saved project, so their links appear only here.
     for (const page of ["design", "consultant"]) {
@@ -436,9 +452,10 @@ run(async () => {
     state.signedIn = Boolean(await getSession());
     plan = state.draft.plan;
     name = state.draft.name;
-    role = "Draft";
+    role = t("editor.roleDraft");
     showStudio(state.draft.studio.name);
   }
+  setLeaveGuard(isDirty); // switching language reloads the page, so it asks before discarding unsaved changes
   state.history = P.history.start(plan);
   state.saved = plan;
   buildChrome(name, role);

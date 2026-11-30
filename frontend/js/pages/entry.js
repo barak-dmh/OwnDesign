@@ -1,4 +1,5 @@
 import { api } from "../api.js";
+import { t } from "../i18n.js";
 import { emptyPlan } from "../plan.js";
 import { KEYS, load, save } from "../store.js";
 import { $, action, run, showStudio } from "../ui.js";
@@ -22,9 +23,9 @@ async function resolveLink(invite, slug) {
 // Same draft the wizard's "Skip to 2D canvas" stores, so the editor opens on an empty plan.
 function startBlankCanvas(studio) {
   // Checked at click time: a draft may have been started in another tab since this page loaded.
-  if (load(KEYS.draft) && !confirm("Replace your unsaved plan with a blank canvas?")) return;
-  const draft = { name: "My home", property_type: "existing", studio, plan: emptyPlan() };
-  if (!save(KEYS.draft, draft)) throw new Error("Your browser blocked local storage, so the plan cannot be kept. Allow site data and try again.");
+  if (load(KEYS.draft) && !confirm(t("entry.replaceDraft"))) return;
+  const draft = { name: t("entry.defaultName"), property_type: "existing", studio, plan: emptyPlan() };
+  if (!save(KEYS.draft, draft)) throw new Error(t("err.storageBlocked"));
   location.assign("editor.html");
 }
 
@@ -39,11 +40,13 @@ run(async () => {
   if (invite) save(KEYS.invite, invite);
   save(KEYS.studio, studio);
   showStudio(studio.name);
-  document.title = `Start designing · ${studio.name}`;
-  $("#headline").textContent = clientName ? `Hi ${clientName}, plan your home with ${studio.name}.` : `Plan your home with ${studio.name}.`;
+  document.title = t("title.entryNamed", { studio: studio.name });
+  $("#headline").textContent = clientName ? t("entry.headlineNamed", { client: clientName, studio: studio.name }) : t("entry.headline", { studio: studio.name });
+  $("#headline").dir = "auto";
   $("#portal-studio").textContent = studio.name;
-  $("#entry-kind").textContent = invite ? "Personal invitation" : "Studio link";
-  $("#privacy").textContent = `Your plans are visible only to you and ${studio.name}.`;
+  $("#portal-studio").dir = "auto";
+  $("#entry-kind").textContent = invite ? t("entry.personalInvite") : t("entry.studioLink");
+  $("#privacy").textContent = t("entry.privacy", { studio: studio.name });
   $("#draft-notice").hidden = !load(KEYS.draft);
   $("#blank-canvas").addEventListener("click", action(async () => startBlankCanvas(studio)));
   $("#welcome").hidden = false;

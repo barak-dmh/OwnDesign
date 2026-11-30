@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { activityText, matchesProject, studioMetrics } from "../js/studio-data.js";
+import { setLanguage } from "../js/i18n.js";
 
 const NOW = new Date(2026, 10, 19, 12);
 const inMonth = new Date(2026, 10, 2).toISOString();
@@ -44,4 +45,18 @@ test("projects are filtered by name or client email, ignoring case and outer spa
   assert.ok(matchesProject(project, "dana@"));
   assert.ok(!matchesProject(project, "villa"));
   assert.ok(matchesProject({ name: "Loft", client_email: null }, "lof"));
+});
+
+test("activity rows read as Hebrew sentences when the language is Hebrew", () => {
+  setLanguage("he");
+  try {
+    const version = { action: "plan_version.created", metadata: { version_no: 2, author_role: "designer" }, project: { name: "Flat A" } };
+    assert.equal(activityText(version), "גרסה 2 נשמרה על ידי המעצב/ת · Flat A");
+    assert.equal(activityText({ action: "invite.accepted", metadata: null, project: null }), "ההזמנה אושרה על ידי הלקוח/ה");
+    assert.equal(activityText({ action: "items.accepted", metadata: { count: 1 }, project: null }), "פריט אחד שבבעלותך נוסף לבריף");
+    assert.equal(activityText({ action: "items.accepted", metadata: { count: 3 }, project: null }), "3 פריטים שבבעלותך נוספו לבריף");
+    assert.equal(activityText({ action: "something.new", metadata: {}, project: null }), "something.new"); // unknown actions stay as they are
+  } finally {
+    setLanguage("en");
+  }
 });

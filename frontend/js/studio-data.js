@@ -1,3 +1,5 @@
+import { formatNumber, t, tn } from "./i18n.js";
+
 // Pure helpers for the studio dashboard: everything shown is derived from what the API returned.
 
 const sameMonth = (iso, now) => {
@@ -15,18 +17,18 @@ export function studioMetrics(projects, invites, now = new Date()) {
   };
 }
 
-const ROLE = { client: "the client", designer: "the designer" };
+const ROLE = { client: "activity.roleClient", designer: "activity.roleDesigner" };
 const SENTENCE = {
-  "studio.created": () => "Studio created",
-  "invite.created": () => "Invite link created",
-  "invite.accepted": () => "Invite accepted by the client",
-  "project.created": () => "Project created",
+  "studio.created": () => t("activity.studioCreated"),
+  "invite.created": () => t("activity.inviteCreated"),
+  "invite.accepted": () => t("activity.inviteAccepted"),
+  "project.created": () => t("activity.projectCreated"),
   "plan_version.created": (metadata) =>
-    `Version ${metadata.version_no ?? "?"} saved by ${ROLE[metadata.author_role] ?? "a studio member"}`,
-  "items.detected": (metadata) => `Items detected in a photo${Number.isInteger(metadata.count) ? ` (${metadata.count} found)` : ""}`,
-  "items.accepted": (metadata) =>
-    Number.isInteger(metadata.count) ? `${metadata.count} owned item${metadata.count === 1 ? "" : "s"} added to the brief` : "Owned items added to the brief",
-  "items.removed": () => "An owned item removed",
+    t("activity.versionSaved", { n: metadata.version_no ?? "?", role: t(ROLE[metadata.author_role] ?? "activity.roleMember") }),
+  "items.detected": (metadata) =>
+    Number.isInteger(metadata.count) ? t("activity.itemsDetectedCount", { count: formatNumber(metadata.count) }) : t("activity.itemsDetected"),
+  "items.accepted": (metadata) => (Number.isInteger(metadata.count) ? tn("activity.itemsAccepted", metadata.count) : t("activity.itemsAcceptedUnknown")),
+  "items.removed": () => t("activity.itemRemoved"),
 };
 
 // One audit row as a sentence, e.g. "Version 2 saved by the designer · Flat A".

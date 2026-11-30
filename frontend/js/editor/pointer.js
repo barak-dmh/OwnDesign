@@ -1,6 +1,7 @@
 // Mouse, pen and touch interaction on the canvas: select, drag, draw walls, place openings and
 // furniture, pan and pinch/wheel zoom. Every edit goes through the pure functions in plan.js.
 import { FURNITURE_BY_TYPE } from "../catalog.js";
+import { t } from "../i18n.js";
 import * as P from "../plan.js";
 import { visibleArea } from "./render.js";
 
@@ -33,7 +34,7 @@ export function attachPointer(canvas, editor) {
     const { tool, plan } = editor;
     if (tool === "door" || tool === "window") {
       const hit = P.nearestWall(plan, point, WALL_REACH_PX * visibleArea(canvas).scale);
-      if (!hit) return editor.toast("Click on a wall to place it there.");
+      if (!hit) return editor.toast(t("editor.clickWall"));
       const next = P.addOpening(plan, hit.wall.id, tool, hit.along);
       editor.commit(next, { kind: "openings", id: next.openings.at(-1).id });
     } else {

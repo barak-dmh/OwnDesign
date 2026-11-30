@@ -1,5 +1,6 @@
 // Turns the 2D plan into what the 3D walkthrough shows and collides with. Pure functions, centimetres.
 // Coordinates are the plan's (x right, y down) plus z for height.
+import { t } from "./i18n.js";
 import { openingSegment, planBox, roomBox, wallLength } from "./plan.js";
 
 // The plan stores no heights, so the walkthrough assumes typical residential ones.
@@ -48,7 +49,7 @@ export function wallSolids(plan) {
     });
     // The server accepts many overlapping walls and openings, and cutting them all would freeze the tab.
     cutsLeft -= holes.length;
-    if (cutsLeft < 0) throw new RangeError("This plan has too many overlapping openings for the 3D view.");
+    if (cutsLeft < 0) throw new RangeError(t("editor.tooManyOpenings"));
 
     const cuts = [0, length, ...holes.flatMap((hole) => [hole.from, hole.to])].sort((a, b) => a - b);
     return cuts.slice(1).flatMap((end, i) => {

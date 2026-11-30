@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self'">
-  <title>2D Canvas · Atelier</title>
+  <script src="js/lang-boot.js"></script>
+  <title data-i18n-title="title.editor">2D Canvas · Atelier</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body class="app">
@@ -20,36 +21,36 @@
         <strong id="crumb-name"></strong><span aria-hidden="true">•</span><span id="crumb-version"></span>
       </div>
     </div>
-    <nav class="tabs" aria-label="Workspace">
-      <a href="wizard.html" id="tab-wizard">Guided Room Wizard</a>
-      <a href="#" aria-current="page">2D Interactive Canvas</a>
-      <a href="design.html" id="tab-design" class="compact-only" hidden>Brief &amp; Materials</a>
-      <a href="consultant.html" id="tab-consultant" class="compact-only" hidden>AI Consultant</a>
-      <span title="Coming in a later phase">3D Render Views</span>
-      <span title="Coming in a later phase">Dossier &amp; Budget</span>
+    <nav class="tabs" aria-label="Workspace" data-i18n-attr="aria-label:studio.workspace">
+      <a href="wizard.html" id="tab-wizard" data-i18n="common.guidedRoomWizard">Guided Room Wizard</a>
+      <a href="#" aria-current="page" data-i18n="common.canvas2d">2D Interactive Canvas</a>
+      <a href="design.html" id="tab-design" class="compact-only" hidden data-i18n="common.briefMaterials">Brief &amp; Materials</a>
+      <a href="consultant.html" id="tab-consultant" class="compact-only" hidden data-i18n="common.aiConsultant">AI Consultant</a>
+      <span title="Coming in a later phase" data-i18n="common.render3d" data-i18n-attr="title:common.comingLater">3D Render Views</span>
+      <span title="Coming in a later phase" data-i18n="common.dossier" data-i18n-attr="title:common.comingLater">Dossier &amp; Budget</span>
     </nav>
     <div class="group">
-      <span class="chip caution" title="Conceptual plan. Not for construction. Requires review by a qualified professional."><span class="icon" aria-hidden="true" style="font-size: 14px">warning</span><span>Conceptual<span class="wide"> — Non-Structural Review</span></span></span>
-      <button class="primary" id="save" type="button" aria-label="Save plan"><span class="icon" aria-hidden="true">save</span><span class="wide">Save plan</span></button>
+      <span class="chip caution" title="Conceptual plan. Not for construction. Requires review by a qualified professional." data-i18n-attr="title:editor.cautionTitle"><span class="icon" aria-hidden="true" style="font-size: 14px">warning</span><span><span data-i18n="common.conceptual">Conceptual</span><span class="wide" data-i18n="common.nonStructural"> — Non-Structural Review</span></span></span>
+      <button class="primary" id="save" type="button" aria-label="Save plan" data-i18n-attr="aria-label:editor.savePlan"><span class="icon" aria-hidden="true">save</span><span class="wide" data-i18n="editor.savePlan">Save plan</span></button>
       <button id="account" class="wide" type="button"></button>
     </div>
   </header>
 
   <aside class="palette">
     <div>
-      <div class="row between"><span class="label">Studio Palette</span><span class="code">ESC to deselect</span></div>
-      <nav aria-label="Sections">
-        <a href="#" aria-current="page"><span class="icon" aria-hidden="true">architecture</span>Architectural Canvas</a>
-        <a href="wizard.html" id="nav-wizard"><span class="icon" aria-hidden="true">auto_awesome</span>Guided Wizard</a>
-        <a href="design.html" id="nav-design" hidden><span class="icon" aria-hidden="true">palette</span>Brief &amp; Materials</a>
-        <a href="consultant.html" id="nav-consultant" hidden><span class="icon" aria-hidden="true">forum</span>AI Consultant</a>
-        <span title="Coming in a later phase"><span class="icon" aria-hidden="true">view_in_ar</span>Spatial Renders</span>
-        <span title="Coming in a later phase"><span class="icon" aria-hidden="true">receipt_long</span>Dossier &amp; Specs</span>
+      <div class="row between"><span class="label" data-i18n="common.studioPalette">Studio Palette</span><span class="code" data-i18n="editor.escDeselect">ESC to deselect</span></div>
+      <nav aria-label="Sections" data-i18n-attr="aria-label:common.sections">
+        <a href="#" aria-current="page"><span class="icon" aria-hidden="true">architecture</span><span data-i18n="common.architecturalCanvas">Architectural Canvas</span></a>
+        <a href="wizard.html" id="nav-wizard"><span class="icon" aria-hidden="true">auto_awesome</span><span data-i18n="common.guidedWizard">Guided Wizard</span></a>
+        <a href="design.html" id="nav-design" hidden><span class="icon" aria-hidden="true">palette</span><span data-i18n="common.briefMaterials">Brief &amp; Materials</span></a>
+        <a href="consultant.html" id="nav-consultant" hidden><span class="icon" aria-hidden="true">forum</span><span data-i18n="common.aiConsultant">AI Consultant</span></a>
+        <span title="Coming in a later phase" data-i18n-attr="title:common.comingLater"><span class="icon" aria-hidden="true">view_in_ar</span><span data-i18n="common.spatialRenders">Spatial Renders</span></span>
+        <span title="Coming in a later phase" data-i18n-attr="title:common.comingLater"><span class="icon" aria-hidden="true">receipt_long</span><span data-i18n="common.dossierSpecs">Dossier &amp; Specs</span></span>
       </nav>
     </div>
     <div>
-      <div class="readout"><span class="label">Active tool</span><span class="code" id="tool-name"></span></div>
-      <div class="readout"><span class="label">Cursor snap</span><span class="code">Orthogonal · 0.1 m</span></div>
+      <div class="readout"><span class="label" data-i18n="editor.activeTool">Active tool</span><span class="code" id="tool-name"></span></div>
+      <div class="readout"><span class="label" data-i18n="editor.cursorSnap">Cursor snap</span><span class="code" data-i18n="editor.orthogonal">Orthogonal · 0.1 m</span></div>
     </div>
   </aside>
 
@@ -60,82 +61,82 @@
         <span class="chip ok" id="context-role"></span>
       </div>
       <div class="group">
-        <span class="chip wide"><span class="icon" aria-hidden="true" style="font-size: 14px">grid_4x4</span>Grid: 0.1m snap</span>
-        <span class="chip wide"><span class="icon" aria-hidden="true" style="font-size: 14px">straighten</span>Auto-dim: on</span>
-        <button type="button" id="walk-open"><span class="icon" aria-hidden="true">directions_walk</span>3D walkthrough</button>
+        <span class="chip wide"><span class="icon" aria-hidden="true" style="font-size: 14px">grid_4x4</span><span data-i18n="editor.grid">Grid: 0.1m snap</span></span>
+        <span class="chip wide"><span class="icon" aria-hidden="true" style="font-size: 14px">straighten</span><span data-i18n="editor.autoDim">Auto-dim: on</span></span>
+        <button type="button" id="walk-open"><span class="icon" aria-hidden="true">directions_walk</span><span data-i18n="editor.walkthrough">3D walkthrough</span></button>
       </div>
     </div>
 
     <div class="editor">
-      <div class="rail" role="toolbar" aria-label="Drawing tools" aria-orientation="vertical">
+      <div class="rail" role="toolbar" aria-label="Drawing tools" aria-orientation="vertical" data-i18n-attr="aria-label:editor.drawingTools">
         <div class="tools" id="tools"></div>
         <div class="tools">
           <hr>
-          <button type="button" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><span class="icon" aria-hidden="true">undo</span></button>
-          <button type="button" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><span class="icon" aria-hidden="true">redo</span></button>
+          <button type="button" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo" data-i18n-attr="aria-label:editor.undo;title:editor.undoTitle"><span class="icon flip" aria-hidden="true">undo</span></button>
+          <button type="button" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo" data-i18n-attr="aria-label:editor.redo;title:editor.redoTitle"><span class="icon flip" aria-hidden="true">redo</span></button>
         </div>
       </div>
 
       <div class="stage">
-        <svg id="canvas" tabindex="0" role="application" aria-label="Floor plan canvas. Tab to move between elements, arrow keys to nudge, Delete to remove. With a drawing tool active, Enter places it at the centre of the view." preserveAspectRatio="xMidYMid meet"></svg>
-        <div class="floating" id="catalog" hidden aria-label="Furniture catalog"></div>
-        <div class="floating" id="actions" hidden role="toolbar" aria-label="Selection actions">
-          <button type="button" id="rotate"><span class="icon" aria-hidden="true">rotate_90_degrees_cw</span>Rotate 90°</button>
-          <button type="button" id="duplicate"><span class="icon" aria-hidden="true">content_copy</span>Duplicate</button>
-          <button type="button" id="delete" aria-label="Delete selection"><span class="icon" aria-hidden="true">delete</span></button>
+        <svg id="canvas" tabindex="0" role="application" aria-label="Floor plan canvas. Tab to move between elements, arrow keys to nudge, Delete to remove. With a drawing tool active, Enter places it at the centre of the view." preserveAspectRatio="xMidYMid meet" data-i18n-attr="aria-label:editor.canvasAria"></svg>
+        <div class="floating" id="catalog" hidden aria-label="Furniture catalog" data-i18n-attr="aria-label:editor.catalogAria"></div>
+        <div class="floating" id="actions" hidden role="toolbar" aria-label="Selection actions" data-i18n-attr="aria-label:editor.selectionActions">
+          <button type="button" id="rotate"><span class="icon" aria-hidden="true">rotate_90_degrees_cw</span><span data-i18n="editor.rotate">Rotate 90°</span></button>
+          <button type="button" id="duplicate"><span class="icon" aria-hidden="true">content_copy</span><span data-i18n="wizard.duplicate">Duplicate</span></button>
+          <button type="button" id="delete" aria-label="Delete selection" data-i18n-attr="aria-label:editor.deleteSelection"><span class="icon" aria-hidden="true">delete</span></button>
         </div>
         <div class="floating" id="zoom">
-          <button type="button" id="zoom-in" aria-label="Zoom in"><span class="icon" aria-hidden="true">add</span></button>
+          <button type="button" id="zoom-in" aria-label="Zoom in" data-i18n-attr="aria-label:editor.zoomIn"><span class="icon" aria-hidden="true">add</span></button>
           <span class="code" id="zoom-level"></span>
-          <button type="button" id="zoom-out" aria-label="Zoom out"><span class="icon" aria-hidden="true">remove</span></button>
-          <button type="button" id="zoom-fit" aria-label="Fit plan to screen"><span class="icon" aria-hidden="true">fit_screen</span></button>
+          <button type="button" id="zoom-out" aria-label="Zoom out" data-i18n-attr="aria-label:editor.zoomOut"><span class="icon" aria-hidden="true">remove</span></button>
+          <button type="button" id="zoom-fit" aria-label="Fit plan to screen" data-i18n-attr="aria-label:editor.zoomFit"><span class="icon" aria-hidden="true">fit_screen</span></button>
         </div>
       </div>
 
-      <aside class="inspector" id="inspector" aria-label="Element inspector"></aside>
+      <aside class="inspector" id="inspector" aria-label="Element inspector" data-i18n-attr="aria-label:editor.inspectorAria"></aside>
 
-      <section class="walk" id="walk" hidden aria-label="3D walkthrough">
-        <p class="floating" id="walk-hint">Drag to look around. Walk with W A S D or the arrows. Esc returns to the plan.<br>Conceptual view with assumed heights.</p>
-        <button type="button" class="floating" id="walk-close">Back to 2D plan</button>
-        <div class="floating" id="walk-pad" role="group" aria-label="Walking controls">
-          <button type="button" data-move="turnLeft" aria-label="Turn left"><span class="icon" aria-hidden="true">rotate_left</span></button>
-          <button type="button" data-move="forward" aria-label="Walk forward"><span class="icon" aria-hidden="true">arrow_upward</span></button>
-          <button type="button" data-move="turnRight" aria-label="Turn right"><span class="icon" aria-hidden="true">rotate_right</span></button>
-          <button type="button" data-move="left" aria-label="Step left"><span class="icon" aria-hidden="true">arrow_back</span></button>
-          <button type="button" data-move="back" aria-label="Walk back"><span class="icon" aria-hidden="true">arrow_downward</span></button>
-          <button type="button" data-move="right" aria-label="Step right"><span class="icon" aria-hidden="true">arrow_forward</span></button>
+      <section class="walk" id="walk" hidden aria-label="3D walkthrough" data-i18n-attr="aria-label:editor.walkthrough">
+        <p class="floating" id="walk-hint"><span data-i18n="editor.walkHint">Drag to look around. Walk with W A S D or the arrows. Esc returns to the plan.</span><br><span data-i18n="editor.walkHint2">Conceptual view with assumed heights.</span></p>
+        <button type="button" class="floating" id="walk-close" data-i18n="editor.walkClose">Back to 2D plan</button>
+        <div class="floating" id="walk-pad" role="group" aria-label="Walking controls" data-i18n-attr="aria-label:editor.walkControls">
+          <button type="button" data-move="turnLeft" aria-label="Turn left" data-i18n-attr="aria-label:editor.turnLeft"><span class="icon" aria-hidden="true">rotate_left</span></button>
+          <button type="button" data-move="forward" aria-label="Walk forward" data-i18n-attr="aria-label:editor.walkForward"><span class="icon" aria-hidden="true">arrow_upward</span></button>
+          <button type="button" data-move="turnRight" aria-label="Turn right" data-i18n-attr="aria-label:editor.turnRight"><span class="icon" aria-hidden="true">rotate_right</span></button>
+          <button type="button" data-move="left" aria-label="Step left" data-i18n-attr="aria-label:editor.stepLeft"><span class="icon" aria-hidden="true">arrow_back</span></button>
+          <button type="button" data-move="back" aria-label="Walk back" data-i18n-attr="aria-label:editor.walkBack"><span class="icon" aria-hidden="true">arrow_downward</span></button>
+          <button type="button" data-move="right" aria-label="Step right" data-i18n-attr="aria-label:editor.stepRight"><span class="icon" aria-hidden="true">arrow_forward</span></button>
         </div>
       </section>
     </div>
   </main>
 
   <footer class="statusbar">
-    <span><span id="status-zoom"></span><span class="sep">|</span><span class="wide">Grid Snap: 0.1m active<span class="sep">|</span>Units: Metres / cm</span></span>
+    <span><span id="status-zoom"></span><span class="sep">|</span><span class="wide"><span data-i18n="editor.gridStatus">Grid Snap: 0.1m active</span><span class="sep">|</span><span data-i18n="wizard.statusUnits">Units: Metres / cm</span></span></span>
     <span id="status-save"></span>
   </footer>
 
   <dialog id="save-dialog">
     <form method="dialog" class="stack">
-      <h2>Save a new version</h2>
-      <p class="muted small" style="margin: 0">Every save keeps the previous versions, so you can always go back.</p>
-      <label>Version note (optional)
-        <input name="label" maxlength="80" placeholder="e.g. Moved the kitchen partition">
+      <h2 data-i18n="editor.saveTitle">Save a new version</h2>
+      <p class="muted small" style="margin: 0" data-i18n="editor.saveNote">Every save keeps the previous versions, so you can always go back.</p>
+      <label><span data-i18n="editor.versionNote">Version note (optional)</span>
+        <input dir="auto" name="label" maxlength="80" placeholder="e.g. Moved the kitchen partition" data-i18n-attr="placeholder:editor.versionNotePh">
       </label>
       <div class="dialog-actions">
-        <button type="button" id="save-cancel">Cancel</button>
-        <button class="primary" value="save">Save version</button>
+        <button type="button" id="save-cancel" data-i18n="common.cancel">Cancel</button>
+        <button class="primary" value="save" data-i18n="editor.saveVersion">Save version</button>
       </div>
     </form>
   </dialog>
 
   <dialog id="signup-dialog">
     <div class="stack">
-      <h2>Create an account to save your plan</h2>
-      <p class="muted" style="margin: 0">Your plan stays in this browser while you sign up, and is saved to your account right after.</p>
+      <h2 data-i18n="editor.signupTitle">Create an account to save your plan</h2>
+      <p class="muted" style="margin: 0" data-i18n="editor.signupText">Your plan stays in this browser while you sign up, and is saved to your account right after.</p>
       <div class="dialog-actions">
-        <form method="dialog"><button>Not now</button></form>
-        <a class="button" href="auth.html?next=editor.html%3Fsave%3D1">I have an account</a>
-        <a class="button primary" href="auth.html?mode=signup&next=editor.html%3Fsave%3D1">Create account</a>
+        <form method="dialog"><button data-i18n="editor.notNow">Not now</button></form>
+        <a class="button" href="auth.html?next=editor.html%3Fsave%3D1" data-i18n="editor.haveAccount">I have an account</a>
+        <a class="button primary" href="auth.html?mode=signup&next=editor.html%3Fsave%3D1" data-i18n="common.createAccount">Create account</a>
       </div>
     </div>
   </dialog>

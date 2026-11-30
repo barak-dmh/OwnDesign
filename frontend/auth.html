@@ -4,28 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self'">
-  <title>Sign in · Atelier</title>
+  <script src="js/lang-boot.js"></script>
+  <title data-i18n-title="title.signIn">Sign in · Atelier</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
   <header class="appbar"><a class="brand" href="index.html">ATELIER</a></header>
   <main class="page narrow">
-    <h1 id="title">Sign in</h1>
+    <h1 id="title" data-i18n="common.signIn">Sign in</h1>
     <p class="muted" id="subtitle"></p>
     <form id="auth-form" class="card stack">
-      <label id="studio-field" hidden>Studio name
-        <input name="studio" maxlength="80" autocomplete="organization">
+      <label id="studio-field" hidden><span data-i18n="common.studioName">Studio name</span>
+        <input dir="auto" name="studio" maxlength="80" autocomplete="organization">
       </label>
-      <label>Email
-        <input name="email" type="email" required autocomplete="email">
+      <label><span data-i18n="common.email">Email</span>
+        <input dir="auto" name="email" type="email" required autocomplete="email">
       </label>
-      <label>Password
+      <label><span data-i18n="common.password">Password</span>
         <input name="password" type="password" required minlength="8" autocomplete="current-password">
       </label>
-      <button class="primary" id="submit">Sign in</button>
+      <button class="primary" id="submit" data-i18n="common.signIn">Sign in</button>
     </form>
     <p><button class="link" id="switch" type="button"></button></p>
   </main>

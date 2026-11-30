@@ -2,6 +2,7 @@
 // hundred elements, so this stays fast and there is no stale state to reconcile.
 // User text (room names) only ever enters as text nodes.
 import { FURNITURE_BY_TYPE } from "../catalog.js";
+import { t } from "../i18n.js";
 import { metres, openingSegment, roomBox, squareMetres, wallLength } from "../plan.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -79,8 +80,8 @@ const focusable = (kind, id, label, cls) => ({ "data-kind": kind, "data-id": id,
 
 function wallNode(wall, selected) {
   const line = (cls, width) => svg("line", { x1: wall.x1, y1: wall.y1, x2: wall.x2, y2: wall.y2, class: cls, "stroke-width": width });
-  const name = wall.kind === "exterior" ? "Exterior wall" : "Partition";
-  return svg("g", focusable("walls", wall.id, `${name}, ${metres(wallLength(wall))} m`, selected ? "selected" : ""),
+  const label = t(wall.kind === "exterior" ? "canvas.exteriorWall" : "canvas.partition", { len: metres(wallLength(wall)) });
+  return svg("g", focusable("walls", wall.id, label, selected ? "selected" : ""),
     line(`wall ${wall.kind}`, wall.thickness),
     line("hit", Math.max(wall.thickness, 36)),
   );
@@ -101,7 +102,7 @@ function openingNode(opening, wall, selected) {
           svg("path", { d: `M${s.x1 + nx * opening.width} ${s.y1 + ny * opening.width} A${opening.width} ${opening.width} 0 0 0 ${s.x2} ${s.y2}`, class: "symbol", "stroke-dasharray": "6 6" }),
         ]
       : [along("symbol", 2, t / 4), along("symbol", 2, -t / 4)];
-  const label = `${opening.type === "door" ? "Door" : "Window"}, ${Math.round(opening.width)} cm wide`;
+  const label = t(opening.type === "door" ? "canvas.door" : "canvas.window", { w: Math.round(opening.width) });
   return svg("g", focusable("openings", opening.id, label, selected ? "selected" : ""), along("gap", t + 4), symbol, along("hit", Math.max(t, 36)));
 }
 
@@ -110,7 +111,7 @@ function furnitureNode(item, selected) {
   const label = spec?.label ?? item.type;
   const font = Math.min(Math.max(Math.min(item.w, item.d) * 0.16, 9), 15);
   const cls = ["item", spec?.review && "review", selected && "selected"].filter(Boolean).join(" ");
-  return svg("g", { ...focusable("furniture", item.id, `${label}, ${Math.round(item.w)} by ${Math.round(item.d)} cm`, cls), transform: `translate(${item.x} ${item.y}) rotate(${item.rotation})` },
+  return svg("g", { ...focusable("furniture", item.id, t("canvas.furniture", { label, w: Math.round(item.w), d: Math.round(item.d) }), cls), transform: `translate(${item.x} ${item.y}) rotate(${item.rotation})` },
     svg("rect", { x: -item.w / 2, y: -item.d / 2, width: item.w, height: item.d, rx: 4 }),
     svg("text", { y: font * 0.35, "text-anchor": "middle", "font-size": font }, label),
   );
@@ -124,7 +125,7 @@ function roomNode(plan, room, selected, scale) {
   const nameSize = Math.max(22, 13 * scale); // never smaller than 13 px on screen
   const metaSize = Math.max(13, 10 * scale);
   const width = Math.max(room.name.length * nameSize * 0.6, nameSize * 5);
-  return svg("g", focusable("rooms", room.id, `Room ${room.name}, ${squareMetres(b).toFixed(1)} square metres`, selected ? "selected" : ""),
+  return svg("g", focusable("rooms", room.id, t("canvas.room", { name: room.name, area: squareMetres(b).toFixed(1) }), selected ? "selected" : ""),
     svg("rect", { x: cx - width / 2, y: cy - nameSize * 1.3, width, height: nameSize * 2.8, class: "room-hit" }),
     svg("text", { x: cx, y: cy, "text-anchor": "middle", "font-size": nameSize, class: "room-name" }, room.name),
     svg("text", { x: cx, y: cy + metaSize * 1.6, "text-anchor": "middle", "font-size": metaSize, class: "room-meta" }, `${squareMetres(b).toFixed(1)} m²`),

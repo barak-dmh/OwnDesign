@@ -1,3 +1,5 @@
+import { t } from "./i18n.js";
+
 // Pure helpers for studio branding: logo checks, colour parsing, contrast and the derived theme. No DOM, no network.
 
 export const MAX_LOGO_BYTES = 2 * 1024 * 1024;
@@ -62,16 +64,16 @@ export function checkColors(colors) {
   const surfaces = [tokens["--surface"], tokens["--surface-low"], tokens["--panel"]];
   const worst = (color) => Math.min(...surfaces.map((surface) => contrast(color, surface)));
   const problems = [];
-  if (worst(colors.text) < MIN_CONTRAST) problems.push("Text colour is too close to the background.");
-  if (worst(colors.primary) < MIN_CONTRAST) problems.push("Primary colour is too close to the background for links.");
+  if (worst(colors.text) < MIN_CONTRAST) problems.push(t("logic.textContrast"));
+  if (worst(colors.primary) < MIN_CONTRAST) problems.push(t("logic.primaryContrast"));
   return { ok: problems.length === 0, textRatio: worst(colors.text), problems };
 }
 
 // Returns a message for the user, or null when the file may be used.
 export function validateLogoFile(file) {
-  if (!file) return "Choose an image first.";
-  if (!LOGO_TYPES.includes(file.type)) return "Only PNG, JPG and WebP images are accepted.";
-  if (file.size === 0) return "The file is empty.";
-  if (file.size > MAX_LOGO_BYTES) return "The logo can be at most 2 MB.";
+  if (!file) return t("logic.chooseImage");
+  if (!LOGO_TYPES.includes(file.type)) return t("logic.logoTypes");
+  if (file.size === 0) return t("logic.fileEmpty");
+  if (file.size > MAX_LOGO_BYTES) return t("logic.logoTooBig");
   return null;
 }

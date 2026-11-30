@@ -4,115 +4,116 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self'">
-  <title>Studio · Atelier</title>
+  <script src="js/lang-boot.js"></script>
+  <title data-i18n-title="title.studio">Studio · Atelier</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body class="app">
   <header class="appbar">
     <div class="group"><a class="brand" href="studio.html">ATELIER</a><span class="chip studio" id="studio-brand" hidden></span></div>
-    <nav aria-label="Account"><button id="sign-out" type="button">Sign out</button></nav>
+    <nav aria-label="Account" data-i18n-attr="aria-label:common.account"><button id="sign-out" type="button" data-i18n="common.signOut">Sign out</button></nav>
   </header>
 
   <aside class="palette">
     <div>
-      <div class="row between"><span class="label">Workspace</span></div>
-      <nav aria-label="Sections">
-        <a href="studio.html" aria-current="page"><span class="icon" aria-hidden="true">dashboard</span>Studio overview</a>
-        <a href="#projects"><span class="icon" aria-hidden="true">folder_open</span>Projects</a>
-        <a href="#clients"><span class="icon" aria-hidden="true">group</span>Clients &amp; invites</a>
-        <span title="Coming in a later phase"><span class="icon" aria-hidden="true">view_in_ar</span>Spatial Renders</span>
-        <span title="Coming in a later phase"><span class="icon" aria-hidden="true">receipt_long</span>Dossier &amp; Specs</span>
-        <span title="Coming in a later phase"><span class="icon" aria-hidden="true">palette</span>Studio Branding</span>
+      <div class="row between"><span class="label" data-i18n="studio.workspace">Workspace</span></div>
+      <nav aria-label="Sections" data-i18n-attr="aria-label:common.sections">
+        <a href="studio.html" aria-current="page"><span class="icon" aria-hidden="true">dashboard</span><span data-i18n="studio.overview">Studio overview</span></a>
+        <a href="#projects"><span class="icon" aria-hidden="true">folder_open</span><span data-i18n="common.projects">Projects</span></a>
+        <a href="#clients"><span class="icon" aria-hidden="true">group</span><span data-i18n="studio.clientsInvites">Clients &amp; invites</span></a>
+        <span title="Coming in a later phase" data-i18n-attr="title:common.comingLater"><span class="icon" aria-hidden="true">view_in_ar</span><span data-i18n="common.spatialRenders">Spatial Renders</span></span>
+        <span title="Coming in a later phase" data-i18n-attr="title:common.comingLater"><span class="icon" aria-hidden="true">receipt_long</span><span data-i18n="common.dossierSpecs">Dossier &amp; Specs</span></span>
+        <span title="Coming in a later phase" data-i18n-attr="title:common.comingLater"><span class="icon" aria-hidden="true">palette</span><span data-i18n="studio.branding">Studio Branding</span></span>
       </nav>
     </div>
     <div>
-      <div class="readout" id="role-readout" hidden><span class="label">Your role</span><span class="code" id="role"></span></div>
+      <div class="readout" id="role-readout" hidden><span class="label" data-i18n="studio.yourRole">Your role</span><span class="code" id="role"></span></div>
     </div>
   </aside>
 
   <main class="workspace">
     <div class="dash">
       <form id="create-studio" class="card stack dash-narrow" hidden>
-        <h2>Create your studio</h2>
-        <label>Studio name <input name="name" required maxlength="80"></label>
-        <button class="primary">Create studio</button>
+        <h2 data-i18n="auth.signupStudio">Create your studio</h2>
+        <label><span data-i18n="common.studioName">Studio name</span> <input dir="auto" name="name" required maxlength="80"></label>
+        <button class="primary" data-i18n="studio.createButton">Create studio</button>
       </form>
 
       <div id="dashboard" class="dash-flow" hidden>
         <header class="dash-head">
           <div class="dash-title">
-            <span class="label accent">Studio overview</span>
+            <span class="label accent" data-i18n="studio.overview">Studio overview</span>
             <h1 id="studio-name"></h1>
             <p class="muted small" id="signed-in"></p>
           </div>
           <div class="dash-actions">
-            <button type="button" id="invite-client"><span class="icon" aria-hidden="true">share</span>Invite client</button>
-            <a class="button primary" href="wizard.html" id="new-project"><span class="icon" aria-hidden="true">add</span>Create new project</a>
+            <button type="button" id="invite-client"><span class="icon" aria-hidden="true">share</span><span data-i18n="studio.inviteClient">Invite client</span></button>
+            <a class="button primary" href="wizard.html" id="new-project"><span class="icon" aria-hidden="true">add</span><span data-i18n="studio.newProject">Create new project</span></a>
           </div>
         </header>
 
-        <dl class="metrics" aria-label="Studio totals">
-          <div class="card metric"><dt class="label">Projects</dt><dd><span class="value" data-metric="projects"></span><span class="code">In this studio</span></dd></div>
-          <div class="card metric"><dt class="label">Clients</dt><dd><span class="value" data-metric="clients"></span><span class="code">With at least one project</span></dd></div>
-          <div class="card metric"><dt class="label">Pending invites</dt><dd><span class="value" data-metric="pending-invites"></span><span class="code">Not accepted yet</span></dd></div>
-          <div class="card metric"><dt class="label">New this month</dt><dd><span class="value" data-metric="new-this-month"></span><span class="code">Projects created</span></dd></div>
+        <dl class="metrics" aria-label="Studio totals" data-i18n-attr="aria-label:studio.totals">
+          <div class="card metric"><dt class="label" data-i18n="common.projects">Projects</dt><dd><span class="value" data-metric="projects"></span><span class="code" data-i18n="studio.mProjects">In this studio</span></dd></div>
+          <div class="card metric"><dt class="label" data-i18n="studio.mClients">Clients</dt><dd><span class="value" data-metric="clients"></span><span class="code" data-i18n="studio.mClientsNote">With at least one project</span></dd></div>
+          <div class="card metric"><dt class="label" data-i18n="studio.mPending">Pending invites</dt><dd><span class="value" data-metric="pending-invites"></span><span class="code" data-i18n="studio.mPendingNote">Not accepted yet</span></dd></div>
+          <div class="card metric"><dt class="label" data-i18n="studio.mMonth">New this month</dt><dd><span class="value" data-metric="new-this-month"></span><span class="code" data-i18n="studio.mMonthNote">Projects created</span></dd></div>
         </dl>
 
         <div class="dash-body">
           <section class="dash-main" id="projects" aria-labelledby="projects-title">
             <div class="card dash-toolbar">
               <div>
-                <h2 id="projects-title">Projects</h2>
-                <p class="muted small">Every project in this studio, newest first.</p>
+                <h2 id="projects-title" data-i18n="common.projects">Projects</h2>
+                <p class="muted small" data-i18n="studio.projectsNote">Every project in this studio, newest first.</p>
               </div>
-              <label class="filter"><span>Search projects</span>
-                <input id="project-filter" type="search" aria-label="Search projects" placeholder="Name or email" autocomplete="off">
+              <label class="filter"><span data-i18n="studio.searchProjects">Search projects</span>
+                <input dir="auto" id="project-filter" type="search" aria-label="Search projects" placeholder="Name or email" autocomplete="off" data-i18n-attr="aria-label:studio.searchProjects;placeholder:studio.nameOrEmail">
               </label>
             </div>
             <div id="project-list" class="project-list"></div>
-            <p class="card muted" id="empty" hidden>No projects yet. Share your studio link to get the first one.</p>
-            <p class="card muted" id="no-match" role="status" hidden>No projects match this search.</p>
+            <p class="card muted" id="empty" hidden data-i18n="studio.noProjects">No projects yet. Share your studio link to get the first one.</p>
+            <p class="card muted" id="no-match" role="status" hidden data-i18n="studio.noMatch">No projects match this search.</p>
           </section>
 
           <div class="dash-side">
             <section class="card stack" id="clients" aria-labelledby="clients-title">
-              <h2 id="clients-title"><span class="icon" aria-hidden="true">link</span>Client onboarding portal</h2>
-              <p class="muted small">Anyone with this link can try the planner and start a project with your studio.</p>
+              <h2 id="clients-title"><span class="icon" aria-hidden="true">link</span><span data-i18n="studio.onboarding">Client onboarding portal</span></h2>
+              <p class="muted small" data-i18n="studio.onboardingNote">Anyone with this link can try the planner and start a project with your studio.</p>
               <div class="linkbox">
-                <input id="studio-url" readonly aria-label="Studio link">
-                <button type="button" id="copy-studio-url">Copy</button>
+                <input id="studio-url" readonly aria-label="Studio link" data-i18n-attr="aria-label:entry.studioLink">
+                <button type="button" id="copy-studio-url" data-i18n="common.copy">Copy</button>
               </div>
 
-              <h3 class="label">Invite a client</h3>
+              <h3 class="label" data-i18n="studio.inviteAClient">Invite a client</h3>
               <form id="invite-form" class="stack">
-                <label>Client name <input name="client_name" required maxlength="80"></label>
-                <label>Client email <input name="client_email" type="email" required></label>
-                <button class="primary">Create invite link</button>
+                <label><span data-i18n="studio.clientName">Client name</span> <input dir="auto" name="client_name" required maxlength="80"></label>
+                <label><span data-i18n="studio.clientEmail">Client email</span> <input dir="auto" name="client_email" type="email" required></label>
+                <button class="primary" data-i18n="studio.createInvite">Create invite link</button>
               </form>
-              <p class="muted small">This creates a personal link for you to send. No email is sent automatically.</p>
+              <p class="muted small" data-i18n="studio.inviteNote">This creates a personal link for you to send. No email is sent automatically.</p>
               <div class="table-wrap">
                 <table class="invites">
-                  <thead><tr><th>Client</th><th>Status</th><th>Link</th></tr></thead>
+                  <thead><tr><th data-i18n="studio.colClient">Client</th><th data-i18n="studio.colStatus">Status</th><th data-i18n="studio.colLink">Link</th></tr></thead>
                   <tbody id="invites"></tbody>
                 </table>
               </div>
-              <p class="muted small" id="no-invites" hidden>No invites yet.</p>
+              <p class="muted small" id="no-invites" hidden data-i18n="studio.noInvites">No invites yet.</p>
             </section>
 
             <section class="card stack" aria-labelledby="activity-title">
-              <h2 id="activity-title"><span class="icon" aria-hidden="true">history</span>Recent activity</h2>
+              <h2 id="activity-title"><span class="icon" aria-hidden="true">history</span><span data-i18n="studio.recentActivity">Recent activity</span></h2>
               <ul class="activity" id="activity"></ul>
-              <p class="muted small" id="no-activity" hidden>Nothing has happened in this studio yet.</p>
+              <p class="muted small" id="no-activity" hidden data-i18n="studio.noActivity">Nothing has happened in this studio yet.</p>
             </section>
 
             <aside class="disclaimer" aria-labelledby="disclaimer-title">
               <span class="tile"><span class="icon" aria-hidden="true">architecture</span></span>
               <div>
-                <h2 class="label" id="disclaimer-title">Conceptual planning</h2>
-                <p>Plans made here are design explorations with approximate dimensions. They are not a measured survey or construction documents.</p>
+                <h2 class="label" id="disclaimer-title" data-i18n="common.conceptualPlanning">Conceptual planning</h2>
+                <p data-i18n="studio.disclaimer">Plans made here are design explorations with approximate dimensions. They are not a measured survey or construction documents.</p>
               </div>
             </aside>
           </div>
@@ -122,8 +123,8 @@
   </main>
 
   <footer class="statusbar">
-    <span>Areas in m², approximate</span>
-    <span class="wide">Projects are visible only to your studio and each project's client</span>
+    <span data-i18n="common.areaApprox">Areas in m², approximate</span>
+    <span class="wide" data-i18n="studio.visibleOnly">Projects are visible only to your studio and each project's client</span>
   </footer>
   <script src="vendor/supabase-js-2.119.1.umd.js"></script>
   <script type="module" src="js/pages/studio.js"></script>

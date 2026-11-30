@@ -1,4 +1,5 @@
 import { config } from "./config.js";
+import { getLanguage, t } from "./i18n.js";
 
 // supabase-js is served from frontend/vendor (loaded by a <script> tag before this module), so no
 // third-party script runs on the page. It is used for sign-in and session refresh only; all data
@@ -30,7 +31,9 @@ export async function api(path, { method = "GET", body } = {}) {
   const session = await getSession();
   // A FormData body (file upload) is sent as is: the browser sets the multipart Content-Type and boundary.
   const isForm = body instanceof FormData;
+  // Accept-Language tells the server which language its error messages (and the consultant's answers) use.
   const headers = {
+    "Accept-Language": getLanguage(),
     ...(body && !isForm ? { "Content-Type": "application/json" } : {}),
     ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
   };
@@ -38,11 +41,11 @@ export async function api(path, { method = "GET", body } = {}) {
   try {
     response = await fetch(config.apiUrl + path, { method, headers, body: isForm ? body : body ? JSON.stringify(body) : undefined });
   } catch {
-    throw new Error("Cannot reach the server. Check your connection and try again.");
+    throw new Error(t("err.network"));
   }
   const payload = await response.json().catch(() => null);
   if (!response.ok || !payload?.success) {
-    const error = new Error(payload?.error ?? `Request failed (${response.status})`);
+    const error = new Error(payload?.error ?? t("err.request", { status: response.status }));
     error.status = response.status;
     throw error;
   }

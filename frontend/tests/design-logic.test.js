@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as L from "../js/design-logic.js";
+import { setLanguage } from "../js/i18n.js";
 
 const MATERIALS = [
   { id: "oak-floor", label: "Natural oak", surfaces: ["floor", "cabinets"], color: "#c9a46b" },
@@ -186,4 +187,19 @@ test("messageState counts characters and allows 1 to 2000 non-blank characters",
   assert.equal(L.messageState("x".repeat(2000)).canSend, true);
   assert.equal(L.messageState("x".repeat(2001)).canSend, false);
   assert.equal(L.messageState("x".repeat(2001)).counter, "2001 / 2000");
+});
+
+test("the same validation messages are Hebrew when the language is Hebrew", () => {
+  setLanguage("he");
+  try {
+    assert.equal(L.buildBriefPayload({ ...BRIEF, budget_max: "100000001" }).error, "התקציב המקסימלי חייב להיות מספר שלם מ-0 עד 100,000,000.");
+    assert.match(L.buildBriefPayload({ ...BRIEF, budget_min: "900", budget_max: "100" }).error, /התקציב המינימלי/);
+    assert.match(L.buildBriefPayload({ ...BRIEF, adults: "21" }).error, /המבוגרים/);
+    assert.match(L.buildBriefPayload({ ...BRIEF, needs: "x".repeat(1001) }).error, /הצרכים/);
+    assert.match(L.buildBriefPayload({ ...BRIEF, styles: ["a", "b", "c", "d", "e", "f"] }).error, /עד 5 סגנונות/);
+    assert.equal(L.validateImageFile(undefined), "יש לבחור קודם תמונה.");
+    assert.match(L.validateImageFile({ type: "image/gif", size: 10 }), /JPEG, PNG ו-WebP/);
+  } finally {
+    setLanguage("en");
+  }
 });

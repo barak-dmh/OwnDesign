@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self'">
-  <title>Brief &amp; materials · Atelier</title>
+  <script src="js/lang-boot.js"></script>
+  <title data-i18n-title="title.design">Brief &amp; materials · Atelier</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -17,32 +18,32 @@
       <span class="chip studio" id="studio-brand" hidden></span>
       <div class="crumb">
         <span class="icon" aria-hidden="true">folder_open</span>
-        <strong id="crumb-name"></strong><span aria-hidden="true">•</span><span>Design brief</span>
+        <strong id="crumb-name"></strong><span aria-hidden="true">•</span><span data-i18n="design.brief">Design brief</span>
       </div>
     </div>
-    <nav aria-label="Account">
-      <button id="sign-out" type="button">Sign out</button>
+    <nav aria-label="Account" data-i18n-attr="aria-label:common.account">
+      <button id="sign-out" type="button" data-i18n="common.signOut">Sign out</button>
     </nav>
   </header>
 
   <main class="page design" id="design" hidden>
-    <nav class="project-nav" aria-label="Project">
-      <a id="nav-projects" href="projects.html"><span class="icon" aria-hidden="true">arrow_back</span>All projects</a>
-      <a id="nav-editor" href="editor.html"><span class="icon" aria-hidden="true">architecture</span>2D canvas</a>
-      <a id="nav-design" href="design.html" aria-current="page"><span class="icon" aria-hidden="true">palette</span>Brief &amp; materials</a>
-      <a id="nav-consultant" href="consultant.html"><span class="icon" aria-hidden="true">forum</span>Design consultant</a>
+    <nav class="project-nav" aria-label="Project" data-i18n-attr="aria-label:projects.colProject">
+      <a id="nav-projects" href="projects.html"><span class="icon flip" aria-hidden="true">arrow_back</span><span data-i18n="common.allProjects">All projects</span></a>
+      <a id="nav-editor" href="editor.html"><span class="icon" aria-hidden="true">architecture</span><span data-i18n="common.canvas2dShort">2D canvas</span></a>
+      <a id="nav-design" href="design.html" aria-current="page"><span class="icon" aria-hidden="true">palette</span><span data-i18n="common.briefMaterialsLower">Brief &amp; materials</span></a>
+      <a id="nav-consultant" href="consultant.html"><span class="icon" aria-hidden="true">forum</span><span data-i18n="common.designConsultant">Design consultant</span></a>
     </nav>
 
     <header class="design-head">
-      <span class="label accent">Design brief</span>
+      <span class="label accent" data-i18n="design.brief">Design brief</span>
       <h1 id="project-name"></h1>
-      <p class="muted">Tell the studio how you live and what you like. Nothing here changes your floor plan.</p>
+      <p class="muted" data-i18n="design.lead">Tell the studio how you live and what you like. Nothing here changes your floor plan.</p>
     </header>
 
-    <div class="tablist" role="tablist" aria-label="Design sections">
-      <button type="button" role="tab" id="tab-brief" aria-controls="panel-brief" aria-selected="true">Brief</button>
-      <button type="button" role="tab" id="tab-finishes" aria-controls="panel-finishes" aria-selected="false" tabindex="-1">Styles &amp; materials</button>
-      <button type="button" role="tab" id="tab-moodboard" aria-controls="panel-moodboard" aria-selected="false" tabindex="-1">Moodboard</button>
+    <div class="tablist" role="tablist" aria-label="Design sections" data-i18n-attr="aria-label:design.sections">
+      <button type="button" role="tab" id="tab-brief" aria-controls="panel-brief" aria-selected="true" data-i18n="design.tabBrief">Brief</button>
+      <button type="button" role="tab" id="tab-finishes" aria-controls="panel-finishes" aria-selected="false" tabindex="-1" data-i18n="design.tabFinishes">Styles &amp; materials</button>
+      <button type="button" role="tab" id="tab-moodboard" aria-controls="panel-moodboard" aria-selected="false" tabindex="-1" data-i18n="design.tabMoodboard">Moodboard</button>
     </div>
 
     <!-- Brief -->
@@ -50,37 +51,37 @@
       <form id="brief-form" class="stack" novalidate>
         <div class="card">
           <fieldset>
-            <legend>Styles <span id="style-count" class="mono"></span></legend>
-            <p class="muted small">Choose up to 5 styles you feel at home with.</p>
+            <legend><span data-i18n="design.styles">Styles</span> <span id="style-count" class="mono"></span></legend>
+            <p class="muted small" data-i18n="design.stylesNote">Choose up to 5 styles you feel at home with.</p>
             <div class="style-chips" id="brief-styles"></div>
           </fieldset>
         </div>
 
         <div class="card">
           <fieldset>
-            <legend>Colours <span id="color-count" class="mono"></span></legend>
-            <p class="muted small">Add up to 8 colours you would like to see in your home.</p>
-            <ul class="color-list" id="brief-colors" aria-label="Chosen colours"></ul>
+            <legend><span data-i18n="design.colours">Colours</span> <span id="color-count" class="mono"></span></legend>
+            <p class="muted small" data-i18n="design.coloursNote">Add up to 8 colours you would like to see in your home.</p>
+            <ul class="color-list" id="brief-colors" aria-label="Chosen colours" data-i18n-attr="aria-label:design.chosenColours"></ul>
             <div class="row">
-              <label for="color-pick">Pick a colour
+              <label for="color-pick"><span data-i18n="design.pickColour">Pick a colour</span>
                 <input type="color" id="color-pick" value="#bf542c">
               </label>
-              <button type="button" id="color-add">Add colour</button>
+              <button type="button" id="color-add" data-i18n="design.addColour">Add colour</button>
             </div>
           </fieldset>
         </div>
 
         <div class="card">
           <fieldset>
-            <legend>Budget</legend>
+            <legend data-i18n="design.budget">Budget</legend>
             <div class="form-grid three">
-              <label for="budget-min">Minimum
+              <label for="budget-min"><span data-i18n="design.minimum">Minimum</span>
                 <input id="budget-min" name="budget_min" type="number" inputmode="numeric" min="0" max="100000000" step="1">
               </label>
-              <label for="budget-max">Maximum
+              <label for="budget-max"><span data-i18n="design.maximum">Maximum</span>
                 <input id="budget-max" name="budget_max" type="number" inputmode="numeric" min="0" max="100000000" step="1">
               </label>
-              <label for="currency">Currency
+              <label for="currency"><span data-i18n="design.currency">Currency</span>
                 <select id="currency" name="currency">
                   <option value="USD">USD</option>
                   <option value="EUR">EUR</option>
@@ -89,23 +90,23 @@
                 </select>
               </label>
             </div>
-            <p class="hint field-hint">A rough range for the whole project. Leave empty if you do not know yet.</p>
+            <p class="hint field-hint" data-i18n="design.budgetHint">A rough range for the whole project. Leave empty if you do not know yet.</p>
           </fieldset>
         </div>
 
         <div class="card">
           <fieldset>
-            <legend>Household</legend>
+            <legend data-i18n="design.household">Household</legend>
             <div class="form-grid three">
-              <label for="adults">Adults
+              <label for="adults"><span data-i18n="design.adults">Adults</span>
                 <input id="adults" name="adults" type="number" inputmode="numeric" min="0" max="20" step="1">
               </label>
-              <label for="children">Children
+              <label for="children"><span data-i18n="design.children">Children</span>
                 <input id="children" name="children" type="number" inputmode="numeric" min="0" max="20" step="1">
               </label>
               <label class="check" for="pets">
                 <input id="pets" name="pets" type="checkbox">
-                Pets live here
+                <span data-i18n="design.pets">Pets live here</span>
               </label>
             </div>
           </fieldset>
@@ -114,39 +115,39 @@
         <div class="card">
           <div class="form-grid">
             <div class="stack-tight">
-              <label for="lifestyle">Lifestyle
-                <textarea id="lifestyle" name="lifestyle" maxlength="1000" rows="4" aria-describedby="lifestyle-hint"></textarea>
+              <label for="lifestyle"><span data-i18n="design.lifestyle">Lifestyle</span>
+                <textarea dir="auto" id="lifestyle" name="lifestyle" maxlength="1000" rows="4" aria-describedby="lifestyle-hint"></textarea>
               </label>
-              <p class="hint" id="lifestyle-hint">How you use your home: work, cooking, guests, hobbies.</p>
+              <p class="hint" id="lifestyle-hint" data-i18n="design.lifestyleHint">How you use your home: work, cooking, guests, hobbies.</p>
             </div>
             <div class="stack-tight">
-              <label for="needs">Needs
-                <textarea id="needs" name="needs" maxlength="1000" rows="4" aria-describedby="needs-hint"></textarea>
+              <label for="needs"><span data-i18n="design.needs">Needs</span>
+                <textarea dir="auto" id="needs" name="needs" maxlength="1000" rows="4" aria-describedby="needs-hint"></textarea>
               </label>
-              <p class="hint" id="needs-hint">What the design must provide: storage, a desk, a guest bed.</p>
+              <p class="hint" id="needs-hint" data-i18n="design.needsHint">What the design must provide: storage, a desk, a guest bed.</p>
             </div>
             <div class="stack-tight">
-              <label for="constraints">Constraints
-                <textarea id="constraints" name="constraints" maxlength="1000" rows="4" aria-describedby="constraints-hint"></textarea>
+              <label for="constraints"><span data-i18n="design.constraints">Constraints</span>
+                <textarea dir="auto" id="constraints" name="constraints" maxlength="1000" rows="4" aria-describedby="constraints-hint"></textarea>
               </label>
-              <p class="hint" id="constraints-hint">What cannot change, allergies, accessibility, rental rules.</p>
+              <p class="hint" id="constraints-hint" data-i18n="design.constraintsHint">What cannot change, allergies, accessibility, rental rules.</p>
             </div>
             <div class="stack-tight">
-              <label for="existing-items">Existing items
-                <textarea id="existing-items" name="existing_items" maxlength="1000" rows="4" aria-describedby="existing-hint"></textarea>
+              <label for="existing-items"><span data-i18n="design.existingItems">Existing items</span>
+                <textarea dir="auto" id="existing-items" name="existing_items" maxlength="1000" rows="4" aria-describedby="existing-hint"></textarea>
               </label>
-              <p class="hint" id="existing-hint">Furniture or art you are keeping, with rough sizes. You can also upload a photo of an item you own on the Moodboard tab and choose “Detect items”.</p>
+              <p class="hint" id="existing-hint" data-i18n="design.existingHint">Furniture or art you are keeping, with rough sizes. You can also upload a photo of an item you own on the Moodboard tab and choose “Detect items”.</p>
               <div class="stack-tight" id="owned-block" hidden>
-                <span class="label" id="owned-title">My items from photos</span>
+                <span class="label" id="owned-title" data-i18n="design.myItemsPhotos">My items from photos</span>
                 <ul class="owned-list" id="owned-items" aria-labelledby="owned-title"></ul>
-                <p class="hint">These also appear under “My items” in the plan editor’s palette.</p>
+                <p class="hint" data-i18n="design.myItemsNote">These also appear under “My items” in the plan editor’s palette.</p>
               </div>
             </div>
           </div>
         </div>
 
         <div class="savebar">
-          <button class="primary" type="submit" id="brief-save"><span class="icon" aria-hidden="true">save</span>Save brief</button>
+          <button class="primary" type="submit" id="brief-save"><span class="icon" aria-hidden="true">save</span><span data-i18n="design.saveBrief">Save brief</span></button>
           <p class="status" id="brief-status" role="status" aria-live="polite"></p>
         </div>
       </form>
@@ -155,15 +156,15 @@
     <!-- Styles & materials -->
     <section role="tabpanel" id="panel-finishes" aria-labelledby="tab-finishes" tabindex="0" hidden>
       <div class="card inset" id="finishes-empty" hidden>
-        <h2>No saved plan yet</h2>
-        <p class="muted">Materials are chosen room by room, so this project needs a saved floor plan with at least one room first.</p>
-        <a class="button primary" id="finishes-editor-link" href="editor.html"><span class="icon" aria-hidden="true">architecture</span>Open the 2D canvas</a>
+        <h2 data-i18n="design.noPlanTitle">No saved plan yet</h2>
+        <p class="muted" data-i18n="design.noPlanText">Materials are chosen room by room, so this project needs a saved floor plan with at least one room first.</p>
+        <a class="button primary" id="finishes-editor-link" href="editor.html"><span class="icon" aria-hidden="true">architecture</span><span data-i18n="common.openCanvas">Open the 2D canvas</span></a>
       </div>
       <div id="finishes-body" class="stack" hidden>
-        <p class="muted">Pick one material per surface in each room. Only materials suitable for a surface are offered.</p>
+        <p class="muted" data-i18n="design.finishesLead">Pick one material per surface in each room. Only materials suitable for a surface are offered.</p>
         <div id="finishes-rooms" class="stack"></div>
         <div class="savebar">
-          <button class="primary" type="button" id="finishes-save"><span class="icon" aria-hidden="true">save</span>Save materials</button>
+          <button class="primary" type="button" id="finishes-save"><span class="icon" aria-hidden="true">save</span><span data-i18n="design.saveMaterials">Save materials</span></button>
           <p class="status" id="finishes-status" role="status" aria-live="polite"></p>
         </div>
       </div>
@@ -175,12 +176,12 @@
         <div class="stack">
           <section class="card" aria-labelledby="board-title">
             <div class="row between">
-              <h2 id="board-title">Your board <span id="board-count" class="mono muted small"></span></h2>
+              <h2 id="board-title"><span data-i18n="design.yourBoard">Your board</span> <span id="board-count" class="mono muted small"></span></h2>
             </div>
-            <p class="muted" id="board-empty" hidden>The board is empty. Add styles, materials or your own images from the lists on this page.</p>
+            <p class="muted" id="board-empty" hidden data-i18n="design.boardEmpty">The board is empty. Add styles, materials or your own images from the lists on this page.</p>
             <ol class="board" id="board"></ol>
             <div class="savebar">
-              <button class="primary" type="button" id="board-save"><span class="icon" aria-hidden="true">save</span>Save moodboard</button>
+              <button class="primary" type="button" id="board-save"><span class="icon" aria-hidden="true">save</span><span data-i18n="design.saveBoard">Save moodboard</span></button>
               <p class="status" id="board-status" role="status" aria-live="polite"></p>
             </div>
           </section>
@@ -188,38 +189,38 @@
 
         <div class="stack">
           <section class="card" aria-labelledby="images-title">
-            <h2 id="images-title">Your images <span id="asset-count" class="mono muted small"></span></h2>
+            <h2 id="images-title"><span data-i18n="design.yourImages">Your images</span> <span id="asset-count" class="mono muted small"></span></h2>
             <form id="upload-form" class="stack" novalidate>
-              <label for="upload-file">Image (JPEG, PNG or WebP, up to 5 MB)
+              <label for="upload-file"><span data-i18n="design.imageField">Image (JPEG, PNG or WebP, up to 5 MB)</span>
                 <input id="upload-file" name="file" type="file" accept="image/jpeg,image/png,image/webp">
               </label>
               <div class="form-grid">
-                <label for="upload-kind">This image shows
+                <label for="upload-kind"><span data-i18n="design.imageShows">This image shows</span>
                   <select id="upload-kind" name="kind">
-                    <option value="inspiration">Inspiration</option>
-                    <option value="existing_item">An item I already own</option>
+                    <option value="inspiration" data-i18n="design.kindInspiration">Inspiration</option>
+                    <option value="existing_item" data-i18n="design.kindOwned">An item I already own</option>
                   </select>
                 </label>
-                <label for="upload-caption">Caption (optional)
-                  <input id="upload-caption" name="caption" maxlength="200">
+                <label for="upload-caption"><span data-i18n="design.caption">Caption (optional)</span>
+                  <input dir="auto" id="upload-caption" name="caption" maxlength="200">
                 </label>
               </div>
               <div class="savebar">
-                <button type="submit" id="upload-send"><span class="icon" aria-hidden="true">upload</span>Upload image</button>
+                <button type="submit" id="upload-send"><span class="icon" aria-hidden="true">upload</span><span data-i18n="design.upload">Upload image</span></button>
                 <p class="status" id="upload-status" role="status" aria-live="polite"></p>
               </div>
             </form>
-            <p class="muted small" id="assets-empty" hidden>No images uploaded yet.</p>
+            <p class="muted small" id="assets-empty" hidden data-i18n="design.noImages">No images uploaded yet.</p>
             <ul class="asset-grid" id="assets"></ul>
           </section>
 
           <section class="card" aria-labelledby="add-styles-title">
-            <h2 id="add-styles-title">Add a style</h2>
+            <h2 id="add-styles-title" data-i18n="design.addStyle">Add a style</h2>
             <div class="swatches" id="board-styles"></div>
           </section>
 
           <section class="card" aria-labelledby="add-materials-title">
-            <h2 id="add-materials-title">Add a material</h2>
+            <h2 id="add-materials-title" data-i18n="design.addMaterial">Add a material</h2>
             <div class="swatches" id="board-materials"></div>
           </section>
         </div>
@@ -229,17 +230,17 @@
 
   <dialog id="detect-dialog" aria-labelledby="detect-title">
     <form method="dialog" class="stack">
-      <h2 id="detect-title">Items in this photo</h2>
+      <h2 id="detect-title" data-i18n="design.detectTitle">Items in this photo</h2>
       <div class="detect-photo"><div class="detect-frame" id="detect-frame"></div></div>
       <p class="status" id="detect-status" role="status" aria-live="polite"></p>
       <fieldset id="detect-choices" hidden>
-        <legend>Keep these items</legend>
+        <legend data-i18n="design.detectKeep">Keep these items</legend>
         <ul class="detect-list" id="detect-list"></ul>
       </fieldset>
-      <p class="muted small" style="margin: 0">Detection only suggests: nothing is added until you choose. It does not measure sizes.</p>
+      <p class="muted small" style="margin: 0" data-i18n="design.detectNote">Detection only suggests: nothing is added until you choose. It does not measure sizes.</p>
       <div class="dialog-actions">
-        <button type="button" id="detect-cancel">Cancel</button>
-        <button class="primary" type="button" id="detect-accept" disabled>Add to brief</button>
+        <button type="button" id="detect-cancel" data-i18n="common.cancel">Cancel</button>
+        <button class="primary" type="button" id="detect-accept" disabled data-i18n="design.addToBrief">Add to brief</button>
       </div>
     </form>
   </dialog>
