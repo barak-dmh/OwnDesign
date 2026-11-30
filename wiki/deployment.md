@@ -42,7 +42,7 @@ bare `https` origins (`http` for localhost alone). See [security.md](security.md
 
 ## State on 2026-11-30
 
-- **dev is live.** Supabase project `atelier-dev` (hosted; its region came out as Tokyo, not Europe): the seven
+- **dev is live.** Supabase project `atelier-dev` (hosted, region Tokyo, the user's choice): the seven
   migrations applied with `supabase db push`, the auth settings with `supabase config push`, the pinned model file
   uploaded to `models` (SHA-256 checked). The same project serves CI (GitHub environment `ci`, its own secret key).
   Health check 200, CORS allows only the dev frontend, `config.js` holds no secret key, and the remote browser
