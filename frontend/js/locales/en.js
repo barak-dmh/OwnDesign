@@ -62,6 +62,7 @@ export const en = {
 
   "lang.label": "Language",
   "lang.unsavedLeave": "You have unsaved changes. Switching the language reloads the page and discards them. Continue?",
+  "lang.storageBlocked": "Your browser blocked site storage, so the language cannot be changed. Allow site data and try again.",
 
   "home.headline": "Plan your home before you meet your designer.",
   "home.lead": "Draw your floor plan, try layouts and furniture, and hand your interior designer a clear starting point instead of a blank page.",

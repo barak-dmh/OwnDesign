@@ -2,7 +2,7 @@
 // hundred elements, so this stays fast and there is no stale state to reconcile.
 // User text (room names) only ever enters as text nodes.
 import { FURNITURE_BY_TYPE } from "../catalog.js";
-import { t } from "../i18n.js";
+import { formatArea, formatNumber, t } from "../i18n.js";
 import { metres, openingSegment, roomBox, squareMetres, wallLength } from "../plan.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -91,7 +91,7 @@ function openingNode(opening, wall, selected) {
   const s = openingSegment(wall, opening);
   const nx = -s.uy; // unit normal to the wall
   const ny = s.ux;
-  const t = wall.thickness;
+  const thick = wall.thickness;
   const along = (cls, width, shift = 0) =>
     svg("line", { x1: s.x1 + nx * shift, y1: s.y1 + ny * shift, x2: s.x2 + nx * shift, y2: s.y2 + ny * shift, class: cls, "stroke-width": width });
   const symbol =
@@ -101,9 +101,9 @@ function openingNode(opening, wall, selected) {
           svg("line", { x1: s.x1, y1: s.y1, x2: s.x1 + nx * opening.width, y2: s.y1 + ny * opening.width, class: "symbol" }),
           svg("path", { d: `M${s.x1 + nx * opening.width} ${s.y1 + ny * opening.width} A${opening.width} ${opening.width} 0 0 0 ${s.x2} ${s.y2}`, class: "symbol", "stroke-dasharray": "6 6" }),
         ]
-      : [along("symbol", 2, t / 4), along("symbol", 2, -t / 4)];
+      : [along("symbol", 2, thick / 4), along("symbol", 2, -thick / 4)];
   const label = t(opening.type === "door" ? "canvas.door" : "canvas.window", { w: Math.round(opening.width) });
-  return svg("g", focusable("openings", opening.id, label, selected ? "selected" : ""), along("gap", t + 4), symbol, along("hit", Math.max(t, 36)));
+  return svg("g", focusable("openings", opening.id, label, selected ? "selected" : ""), along("gap", thick + 4), symbol, along("hit", Math.max(thick, 36)));
 }
 
 function furnitureNode(item, selected) {
@@ -125,10 +125,10 @@ function roomNode(plan, room, selected, scale) {
   const nameSize = Math.max(22, 13 * scale); // never smaller than 13 px on screen
   const metaSize = Math.max(13, 10 * scale);
   const width = Math.max(room.name.length * nameSize * 0.6, nameSize * 5);
-  return svg("g", focusable("rooms", room.id, t("canvas.room", { name: room.name, area: squareMetres(b).toFixed(1) }), selected ? "selected" : ""),
+  return svg("g", focusable("rooms", room.id, t("canvas.room", { name: room.name, area: formatNumber(squareMetres(b), { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false }) }), selected ? "selected" : ""),
     svg("rect", { x: cx - width / 2, y: cy - nameSize * 1.3, width, height: nameSize * 2.8, class: "room-hit" }),
     svg("text", { x: cx, y: cy, "text-anchor": "middle", "font-size": nameSize, class: "room-name" }, room.name),
-    svg("text", { x: cx, y: cy + metaSize * 1.6, "text-anchor": "middle", "font-size": metaSize, class: "room-meta" }, `${squareMetres(b).toFixed(1)} m²`),
+    svg("text", { x: cx, y: cy + metaSize * 1.6, "text-anchor": "middle", "font-size": metaSize, class: "room-meta" }, formatArea(squareMetres(b))),
   );
 }
 

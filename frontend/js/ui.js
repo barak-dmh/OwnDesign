@@ -1,4 +1,5 @@
 import { getLanguage, setLanguage, t } from "./i18n.js";
+import { KEYS, load } from "./store.js";
 
 export const $ = (selector, root = document) => root.querySelector(selector);
 
@@ -97,6 +98,8 @@ function switchLanguage(language) {
   if (language === getLanguage()) return;
   if (leaveGuard?.() && !confirm(t("lang.unsavedLeave"))) return;
   setLanguage(language);
+  // Storage blocked: a reload would come back in the old language, so say so instead of reloading.
+  if (load(KEYS.lang) !== language) return toast(t("lang.storageBlocked"), "error");
   reloading = true;
   location.reload();
 }

@@ -81,7 +81,7 @@ export function formatNumber(value, options) {
 }
 
 export function formatArea(squareMetres, digits = 1) {
-  const number = formatNumber(squareMetres, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const number = formatNumber(squareMetres, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false });
   return number === DASH ? DASH : `${number} ${t("unit.sqm")}`;
 }
 
@@ -89,5 +89,5 @@ export function formatDate(iso, options = {}) {
   const date = new Date(iso ?? NaN);
   if (typeof iso === "object" && iso !== null && !(iso instanceof Date)) return DASH;
   if (Number.isNaN(date.getTime())) return DASH;
-  return date.toLocaleString(LOCALE[getLanguage()], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", ...options });
+  return date.toLocaleString(getLanguage() === "en" ? undefined : LOCALE.he, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", ...options });
 }
