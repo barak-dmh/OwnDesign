@@ -34,7 +34,7 @@ def admin():
 
     from app.db import settings
 
-    return create_client(settings().supabase_url, settings().supabase_secret_key)
+    return create_client(settings().supabase_url, settings().supabase_secret_key.get_secret_value())
 
 
 def unique_email(prefix: str) -> str:

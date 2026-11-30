@@ -8,18 +8,19 @@ confirmed access with an RLS-scoped read.
 from functools import lru_cache
 
 import httpx
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from supabase import Client, ClientOptions, create_client
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
 
     supabase_url: str
     supabase_publishable_key: str
-    supabase_secret_key: str
+    supabase_secret_key: SecretStr
     allowed_origins: str = "http://localhost:5500"
-    openai_api_key: str = ""  # empty: the consultant answers 503
+    openai_api_key: SecretStr = SecretStr("")  # empty or blank: the consultant answers 503
     openai_model: str = "gpt-5-mini"
 
 
@@ -38,7 +39,7 @@ def _http() -> httpx.Client:
 @lru_cache
 def service() -> Client:
     # Never sign a user in on this client: that would swap its key for the user's token.
-    return create_client(settings().supabase_url, settings().supabase_secret_key, ClientOptions(httpx_client=_http()))
+    return create_client(settings().supabase_url, settings().supabase_secret_key.get_secret_value(), ClientOptions(httpx_client=_http()))
 
 
 def user_client(access_token: str) -> Client:

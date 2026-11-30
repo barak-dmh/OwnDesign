@@ -49,12 +49,12 @@ class MessageBody(BaseModel):
 def _client():
     from openai import OpenAI
 
-    return OpenAI(api_key=settings().openai_api_key)
+    return OpenAI(api_key=settings().openai_api_key.get_secret_value().strip())
 
 
 def get_openai():
     """None when no key is configured. Tests override this dependency with a fake."""
-    return _client() if settings().openai_api_key else None
+    return _client() if settings().openai_api_key.get_secret_value().strip() else None
 
 
 def _context(user: CurrentUser, project: dict) -> str:
