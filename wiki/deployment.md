@@ -49,7 +49,7 @@ bare `https` origins (`http` for localhost alone). See [security.md](security.md
   Health check 200, CORS allows only the dev frontend, `config.js` holds no secret key, and the remote browser
   journey (`backend/tests/test_e2e_remote.py`) passes against it.
 - **production** has its triggers on `main` and no variables yet: it waits for its own Supabase project, also in
-  Central EU. The free plan allows two active projects, so the Tokyo project has to be paused first.
+  Central EU. The Tokyo project was paused to free the second slot of the free plan.
 - The backend triggers wait for CI ("check suites"), so a failing CI run skips the backend deploy. A commit that
   touches nothing under the watch path is skipped too; deploy it with `serviceInstanceDeployV2` (`railway api`).
 - See [open-items.md](open-items.md), "Deployment".

@@ -248,3 +248,7 @@ Pages: [testing](testing.md), [open-items](open-items.md).
 New Supabase project `atelier-dev-eu` (eu-central-1): migrations, auth settings and the model applied; Railway dev and
 the CI secrets point at it. Health 200, the remote browser journey passes, 0 test users left. The Tokyo project
 awaits pausing. Decision: production in the same region. Pages: [deployment](deployment.md), [open-items](open-items.md).
+
+## [2026-11-30] infra | Tokyo dev project paused
+With the user's approval the unused Tokyo project was paused (reversible). CI on `dev` passes against the
+Frankfurt project after the CI secrets were replaced. Pages: [deployment](deployment.md), [open-items](open-items.md).

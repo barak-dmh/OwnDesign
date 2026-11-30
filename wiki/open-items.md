@@ -70,7 +70,7 @@ Studio branding, project dossier and export, 3D renderings: designs are in
 
 See [deployment.md](deployment.md).
 
-- The old dev project `atelier-dev` (Tokyo) is still active and unused; pause it (user's approval) before creating production.
+- The old dev project `atelier-dev` (Tokyo) is paused, not deleted (user's choice). It can be resumed for a year; delete it later if it is not needed.
 - Railway's service region was not confirmed; put the services in EU West to sit next to the Frankfurt databases.
 - **Production needs its own Supabase project** (user's decision): migrations, the `models` bucket and
   `scripts.publish_model` applied to it, then its variables set. `main` moves only when the user asks.
