@@ -8,14 +8,20 @@ No local server is started: the page talks to the deployed backend named in the 
 journey proves the deployment's CORS and Content-Security-Policy as well as the app. The Supabase settings
 in the environment must be the deployed environment's, so the make_user teardown deletes the test accounts
 the journey creates there.
+
+Two guards run before the browser starts and fail the test (they never skip it): the host of E2E_BASE_URL
+must be in E2E_ALLOWED_HOSTS (comma-separated, default the dev frontend), a host containing "production"
+also needs E2E_ALLOW_PRODUCTION=1, and the deployed config.js must name the same Supabase as the settings.
 """
 
 import os
 import re
 
+import httpx
 import pytest
 
 from tests.conftest import needs_supabase, unique_email
+from tests.remote_guard import check_base_url, check_supabase_match
 
 SITE = os.getenv("E2E_BASE_URL", "").rstrip("/")
 
@@ -26,6 +32,24 @@ pytestmark = [
 
 # Messages are shown without query strings or fragments, so no key or token in a URL reaches the output.
 _URL_TAIL = re.compile(r"[?#][^\s'\"]*")
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _remote_target_is_safe():
+    # Session-scoped and autouse, so it runs before the browser and make_user fixtures. The host check makes
+    # no request at all, so a refused host is never contacted.
+    problem = check_base_url(SITE, os.getenv("E2E_ALLOWED_HOSTS"), os.getenv("E2E_ALLOW_PRODUCTION"))
+    if problem:
+        pytest.fail(problem, pytrace=False)
+
+    from app.db import settings
+
+    response = httpx.get(f"{SITE}/js/config.js", timeout=15, follow_redirects=False)
+    if response.status_code != 200:
+        pytest.fail(f"{SITE}/js/config.js returned HTTP {response.status_code}", pytrace=False)
+    problem = check_supabase_match(response.text, settings().supabase_url)
+    if problem:
+        pytest.fail(problem, pytrace=False)
 
 
 def _redact(text: str) -> str:
