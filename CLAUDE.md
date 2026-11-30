@@ -34,11 +34,14 @@ Talk to the user in Hebrew. Code, UI text, docs and commit messages are in Engli
 
 ## Model
 
-Everything runs on **Fable 5.2** (`claude-fable-5-2`).
+Fable is not available on this account (user's decision, 2026-11-30). Use the cheapest model that does
+the job well:
 
-- Main session: pinned in `.claude/settings.json`.
-- Subagents: always pass `model: "fable"` when spawning, even when the agent's own definition names
-  another model.
+- Main session: **Opus 5.5** (`claude-opus-5-5`), pinned in `.claude/settings.json`. It plans, coordinates
+  and verifies.
+- Subagents that write code, tests, translations or reviews: `model: "sonnet"`.
+- Subagents that only search or list files: `model: "haiku"`.
+- Never pass `model: "fable"`.
 
 ## Subagents
 
