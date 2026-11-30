@@ -81,6 +81,12 @@ See [deployment.md](deployment.md).
   (works on Railway's defaults).
 - No `frame-ancestors`/`form-action` in the CSP and no HSTS header (X-Frame-Options DENY is set).
 - `.railwayignore` under `railway up --no-gitignore` was not tested with a real upload.
+- Test teardown (`backend/tests/conftest.py`, `make_user`) deletes every studio in which any
+  `@owndesign-test.example.com` user is a member, owner or not, and every test account, including those of a run
+  going on at the same time. Against a shared deployment: restrict it to studios the test user owns and whose members
+  are all test users (security review of `51d06bc`, low).
+- Playwright's own timeout errors print the URLs it navigated to without redaction; harmless with password sign-in,
+  not with a redirect flow that puts a token in the URL (same review, low).
 
 ## CI
 
