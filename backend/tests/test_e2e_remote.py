@@ -12,6 +12,9 @@ the journey creates there.
 Two guards run before the browser starts and fail the test (they never skip it): the host of E2E_BASE_URL
 must be in E2E_ALLOWED_HOSTS (comma-separated, default the dev frontend), a host containing "production"
 also needs E2E_ALLOW_PRODUCTION=1, and the deployed config.js must name the same Supabase as the settings.
+
+E2E_SIGN_IN=1 replaces the sign-up with a confirmed account made by the admin key and a sign-in through the
+form, for an environment that confirms email addresses (production).
 """
 
 import os
@@ -73,12 +76,25 @@ def test_designer_signs_up_creates_and_opens_a_project_on_the_deployment(page, m
         lambda request: request.failure == "net::ERR_ABORTED" or failed.append(f"{request.method} {request.url} {request.failure}"),
     )
 
-    # Sign up as a studio: the sign-up creates the studio and lands on its dashboard.
-    page.goto(f"{SITE}/auth.html?mode=signup&role=studio")
-    page.get_by_label("Studio name").fill("Remote E2E Studio")
-    page.get_by_label("Email").fill(unique_email("e2e-remote"))
-    page.get_by_label("Password").fill("e2e-Password-123")
-    page.get_by_role("button", name="Create account").click()
+    if os.getenv("E2E_SIGN_IN") == "1":
+        # Production confirms email addresses, so a sign-up gets no session there. Instead a confirmed account
+        # is made with the admin key (make_user deletes it afterwards), its studio is created through the
+        # deployed API, and the journey signs in through the form.
+        user = make_user("e2e-remote")
+        page.goto(f"{SITE}/auth.html?next=studio.html")
+        api_url = page.evaluate('async () => (await import("/js/config.js")).config.apiUrl')
+        created = httpx.post(f"{api_url}/v1/studios", json={"name": "Remote E2E Studio"}, headers=user.headers, timeout=30)
+        assert created.status_code == 201, f"studio creation answered {created.status_code}"
+        page.get_by_label("Email").fill(user.email)
+        page.get_by_label("Password").fill(user.password)
+        page.get_by_role("button", name="Sign in").click()
+    else:
+        # Sign up as a studio: the sign-up creates the studio and lands on its dashboard.
+        page.goto(f"{SITE}/auth.html?mode=signup&role=studio")
+        page.get_by_label("Studio name").fill("Remote E2E Studio")
+        page.get_by_label("Email").fill(unique_email("e2e-remote"))
+        page.get_by_label("Password").fill("e2e-Password-123")
+        page.get_by_role("button", name="Create account").click()
     page.wait_for_url("**/studio.html")
     page.get_by_role("heading", name="Remote E2E Studio").wait_for()
     assert page.get_by_label("Studio link").input_value().startswith(f"{SITE}/entry.html?studio=remote-e2e-studio-")
