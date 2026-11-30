@@ -1,0 +1,57 @@
+# Deployment (Railway)
+
+Atelier runs on Railway in the project `atelier`, managed with the Railway CLI (5.75.0). Variable values are never
+written here: only their names.
+
+## Environments and services
+
+| Environment | Git branch | Services |
+|---|---|---|
+| `dev` | `dev` | `backend` (root `/backend`), `frontend` (root `/frontend`) |
+| `production` | `main` | `backend` (root `/backend`), `frontend` (root `/frontend`) |
+
+Each service in each environment has its own deployment trigger on `barak-dmh/OwnDesign` and its own
+`*.up.railway.app` domain. A push to `dev` deploys dev; a merge to `main` deploys production.
+
+Caution: `railway service source connect` applies the repository to **every** environment and creates a trigger in
+each one on the branch it was given. Create triggers per environment with the GraphQL mutation
+`deploymentTriggerCreate` (`railway api`) instead, and read them back afterwards.
+
+## Build and start
+
+Railway no longer accepts `railway.json` for new services ("Config as Code is deprecated"), so build and start
+settings live in Railway's service config, in both environments (commit `dd40542`). Infrastructure as Code
+(`.railway/railway.ts`) is the replacement if the settings should live in the repository.
+
+- **backend:** Railpack, Python from `backend/.python-version` (3.13), `uv sync --locked --no-dev`; start
+  `uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT`; health check `/health`.
+- **frontend:** `frontend/Dockerfile` (Caddy and Node, pinned tags, non-root `node` user). At start
+  `frontend/scripts/start.sh` runs `scripts/write-config.mjs`, which writes `js/config.js` and the CSP header from
+  the environment, then starts Caddy (`frontend/Caddyfile`) on `$PORT`. A missing, blank or refused value stops
+  the container, so the deploy fails instead of serving a broken page.
+
+## Variables (names only)
+
+- **backend:** `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `ALLOWED_ORIGINS` (that
+  environment's frontend origin), `OPENAI_API_KEY`, `OPENAI_MODEL`, `PORT`.
+- **frontend:** `API_URL` (`https://${{backend.RAILWAY_PUBLIC_DOMAIN}}`), `SUPABASE_URL`,
+  `SUPABASE_PUBLISHABLE_KEY`, `PORT`.
+
+The frontend never receives a secret: `write-config.mjs` accepts only a publishable key or an anon JWT, and only
+bare `https` origins (`http` for localhost alone). See [security.md](security.md).
+
+## State on 2026-11-30
+
+- Project, environments, services, domains and triggers exist.
+- Not serving yet: no environment has its Supabase variables. Dev needs a hosted Supabase project (`backend/.env`
+  points at a local one); production needs its own new Supabase project with the migrations and the `models` bucket.
+- See [open-items.md](open-items.md), "Deployment".
+
+## Useful commands
+
+```bash
+railway status
+railway logs --service backend --environment dev --lines 200
+railway variable list --service frontend --environment dev --json   # prints values: do not paste them anywhere
+railway deployment list --service backend --environment dev --json
+```

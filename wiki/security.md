@@ -85,6 +85,22 @@ empty table (now inserts its own row and checks owner, designer, strangers and e
 asset/project and item/project pairing, the `models` bucket (no policies, so users cannot list or read it), error
 messages, frontend text handling. Not fixed: see "Item detection" in [open-items.md](open-items.md).
 
+## Review of the Railway deployment
+
+Security and code reviews by agents, then `security-review` on `dev` against `origin/main`: no high or critical
+finding. Fixed (commits `0ae6828`, `100cff6`, `ac06836`, `52f3b77`):
+
+- A missing setting made pydantic print part of the settings, including the tail of a key, to the startup log.
+  Settings now use `hide_input_in_errors=True`, and the Supabase secret and OpenAI keys are `SecretStr`
+  (`backend/app/db.py`, test `backend/tests/test_settings.py`).
+- The frontend's key check only refused known secret shapes. It now accepts only `sb_publishable_…` or an anon JWT.
+- Origins are rebuilt from checked parts (https only, no path, credentials, quotes or braces), so nothing can be
+  injected into the CSP header or `config.js`.
+- In the image only `js/config.js` is writable by the server user; `js/` stays root-owned.
+- `.railwayignore` keeps `.env*` and `js/config.js` out of `railway up` uploads.
+
+Still open: see "Deployment" in [open-items.md](open-items.md).
+
 ## Every stage
 
 Run the `security-review` skill on the branch's local commits before pushing (`CLAUDE.md`, step 7), and add

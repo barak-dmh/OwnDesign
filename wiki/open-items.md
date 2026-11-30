@@ -64,9 +64,23 @@ Studio branding, project dossier and export, 3D renderings: designs are in
 
 - Turn email confirmation on and configure SMTP. While it is off, someone can register with another person's address and it is shown to the designer as the client's email.
 - Rate limiting on the API.
-- `connect-src` in the content security policy, per environment.
-- Railway deployment files and environments.
 - Sign-out does not invalidate an already issued token before it expires.
+
+## Deployment
+
+See [deployment.md](deployment.md).
+
+- **Dev has no hosted Supabase yet**: `backend/.env` points at a local Supabase. The user creates `backend/.env.dev`.
+- **Production needs its own Supabase project** (user's decision): migrations, the `models` bucket and
+  `scripts.publish_model` applied to it, then its variables set. `main` moves only when the user asks.
+- Build and start settings live only in Railway; Infrastructure as Code (`.railway/railway.ts`) would keep them in git.
+- No test builds the container or checks the Caddyfile, the headers or a refused variable (code review).
+- The CSP is in two places: the pages' `<meta>` and `BASE_CSP` in `frontend/scripts/write-config.mjs`. A test
+  should keep them equal.
+- Copying the Caddy binary keeps its `cap_net_bind_service` file capability; it fails under `--cap-drop ALL`
+  (works on Railway's defaults).
+- No `frame-ancestors`/`form-action` in the CSP and no HSTS header (X-Frame-Options DENY is set).
+- `.railwayignore` under `railway up --no-gitignore` was not tested with a real upload.
 
 ## CI
 
@@ -77,6 +91,10 @@ Studio branding, project dossier and export, 3D renderings: designs are in
 - Smaller review notes, not done: the guard step reads the secret values where a presence flag would do; a failed assertion can print a test account's email or part of a token; lint, type check and coverage are not in CI.
 
 ## Smaller
+
+- Flaky browser test: `test_e2e_design.py::test_designer_sees_the_clients_brief_materials_and_moodboard`
+  sometimes fails in the full suite ("Element is not attached to the DOM") and passes alone; it failed the same way
+  before the deployment commits.
 
 - Below 1200 px the sidebar is hidden, so the dashboard's in-page section links are not reachable there.
 - The wizard replaces an unsaved draft after a notice only; the portal's blank canvas asks first.

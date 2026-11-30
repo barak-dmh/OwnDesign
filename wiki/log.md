@@ -216,3 +216,19 @@ the isolation test, stale dialog answers and error messages. Pages: [security](s
 
 ## [2026-11-26] test | Item detection verified
 Backend 163 passed, frontend 61 passed, locally with the real model. Pages: [testing](testing.md).
+
+## [2026-11-30] infra | Railway project, environments and services
+Project `atelier` with environments `dev` (branch `dev`) and `production` (branch `main`), services `backend` and
+`frontend`, a domain and a deployment trigger per service per environment. Frontend container writes `config.js`
+and the CSP from the environment (`ddf4420`); `railway.json` dropped because Railway refuses it (`af84d88`,
+`dd40542`). Branch `dev` created from `item-detection` and pushed. Not serving yet: Supabase variables missing.
+Pages: [deployment](deployment.md), [open-items](open-items.md), [index](index.md).
+
+## [2026-11-30] security | Review of the Railway deployment
+Code and security reviews by agents and `security-review` on `dev` against `origin/main`: no high or critical
+finding. Fixed two medium findings (key tail in startup errors, deny-list browser key check) and three low ones
+(`0ae6828`, `100cff6`, `ac06836`, `52f3b77`). Pages: [security](security.md), [open-items](open-items.md).
+
+## [2026-11-30] test | Deployment changes verified
+Frontend 77 passed. Backend 168 passed, 1 failed: a flaky browser test that also failed before these commits and
+passes alone. Container checked locally with Docker. Pages: [open-items](open-items.md).
