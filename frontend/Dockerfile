@@ -13,8 +13,8 @@ COPY img /srv/img
 COPY js /srv/js
 COPY vendor /srv/vendor
 
-# Only js/ is writable, and only so config.js can be written at start.
-RUN chmod +x /app/start.sh && rm -f /srv/js/config.js && chown node:node /srv/js
+# Everything stays root-owned except config.js itself, pre-created empty so it can be written at start.
+RUN chmod +x /app/start.sh && rm -f /srv/js/config.js && touch /srv/js/config.js && chown node:node /srv/js/config.js
 USER node
 ENV XDG_CONFIG_HOME=/tmp XDG_DATA_HOME=/tmp
 
