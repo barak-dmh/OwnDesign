@@ -252,3 +252,8 @@ awaits pausing. Decision: production in the same region. Pages: [deployment](dep
 ## [2026-11-30] infra | Tokyo dev project paused
 With the user's approval the unused Tokyo project was paused (reversible). CI on `dev` passes against the
 Frankfurt project after the CI secrets were replaced. Pages: [deployment](deployment.md), [open-items](open-items.md).
+
+## [2026-11-30] infra | Production Supabase project
+`atelier-prod` created by the user in Central EU. Seven migrations applied; production auth settings pushed with the
+user's approval (no diff remains); Railway production variables set without a deploy, keys left for the user.
+Pages: [deployment](deployment.md), [open-items](open-items.md).

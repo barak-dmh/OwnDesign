@@ -72,8 +72,8 @@ See [deployment.md](deployment.md).
 
 - The old dev project `atelier-dev` (Tokyo) is paused, not deleted (user's choice). It can be resumed for a year; delete it later if it is not needed.
 - Railway's service region was not confirmed; put the services in EU West to sit next to the Frankfurt databases.
-- **Production needs its own Supabase project** (user's decision): migrations, the `models` bucket and
-  `scripts.publish_model` applied to it, then its variables set. `main` moves only when the user asks.
+- **Production:** the model file is not yet uploaded to `atelier-prod`; email confirmation uses Supabase's built-in
+  mailer (a few emails per hour) until SMTP is configured. `main` moves only when the user asks.
 - Build and start settings live only in Railway; Infrastructure as Code (`.railway/railway.ts`) would keep them in git.
 - No test builds the container or checks the Caddyfile, the headers or a refused variable (code review).
 - The CSP is in two places: the pages' `<meta>` and `BASE_CSP` in `frontend/scripts/write-config.mjs`. A test
