@@ -53,7 +53,11 @@ bare `https` origins (`http` for localhost alone). See [security.md](security.md
   confirmation on, minimum password length 8), pushed from a temporary copy of `config.toml`, so the dev values in
   the repository stay as they are. Railway production variables are set, keys by the user (each checked against
   `atelier-prod`), and the pinned model file is uploaded (SHA-256 checked). The old `main` deployed once while the
-  keys were pasted (backend up, frontend failed: no Dockerfile on `main` yet); it is replaced when `main` moves. The Tokyo project was paused to free the second slot of the free plan.
+  keys were pasted (backend up, frontend failed: no Dockerfile on `main` yet); it was replaced when `main` moved.
+- **production is live** since `main` was fast-forwarded to `dev` (`e5df0a4`) at the user's request, after a
+  security review (no finding) and green CI. Health 200, `config.js` names `atelier-prod` and holds no secret,
+  CSP `connect-src` names the production backend and Supabase, CORS allows only the production frontend, and the
+  remote journey passes there in sign-in mode (`E2E_SIGN_IN=1`, since production confirms email addresses). The Tokyo project was paused to free the second slot of the free plan.
 - The backend triggers wait for CI ("check suites"), so a failing CI run skips the backend deploy. A commit that
   touches nothing under the watch path is skipped too; deploy it with `serviceInstanceDeployV2` (`railway api`).
 - See [open-items.md](open-items.md), "Deployment".

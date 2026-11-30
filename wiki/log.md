@@ -262,3 +262,9 @@ Pages: [deployment](deployment.md), [open-items](open-items.md).
 The user pasted the production keys in Railway; shapes checked without printing them, the secret key accepted by
 `atelier-prod`'s admin endpoint, the model uploaded to its `models` bucket. Production waits for `main`.
 Pages: [deployment](deployment.md), [open-items](open-items.md).
+
+## [2026-11-30] infra | Production live
+Security review of `dev` against `origin/main`: no finding. `main` fast-forwarded to `e5df0a4` at the user's request;
+CI green on `main`; both production services deployed it. Health, config.js, CSP and CORS checked. The remote
+journey got a sign-in mode for production; it passes on dev (both modes) and on production, no test users left.
+Pages: [deployment](deployment.md).
